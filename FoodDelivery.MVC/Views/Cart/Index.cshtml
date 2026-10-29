@@ -1,0 +1,43 @@
+﻿@{
+    ViewData["Title"] = "My Cart";
+}
+
+<div class="container mt-5">
+
+    <h2 class="mb-4">My Shopping Cart</h2>
+
+    <div class="card shadow-sm">
+
+        <div class="card-body">
+
+            <h5>Welcome to your cart!</h5>
+
+            <p class="text-muted">
+                Your shopping cart has been initialized.
+            </p>
+
+            @if (ViewBag.CartId != null)
+            {
+                <div class="alert alert-info">
+
+                    <strong>Development Test - Cart ID:</strong>
+
+                    <p class="mt-2 mb-0 text-break">
+                        @ViewBag.CartId
+                    </p>
+
+                </div>
+            }
+
+            <p>
+                Food items will appear here when
+                we implement the cart functionality.
+            </p>
+
+            <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Browse Food</a>
+
+        </div>
+
+    </div>
+
+</div>
