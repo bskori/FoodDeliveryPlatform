@@ -44,3 +44,17 @@
     </form>
 
 </div>
+
+                
+<form asp-controller="Account"
+      asp-action="TestTokenRefresh"
+      method="post"
+      class="mt-3">
+
+    @Html.AntiForgeryToken()
+
+    <button type="submit"
+            class="btn btn-warning">
+        Test Automatic Token Refresh
+    </button>
+</form>

@@ -54,15 +54,32 @@ namespace FoodDelivery.MVC.Controllers
                 //Convert the API Json into C# object
                 LoginResponseDto? loginResponse = await response.Content.ReadFromJsonAsync<LoginResponseDto>();
 
-                if(loginResponse == null || string.IsNullOrWhiteSpace(loginResponse.AccessToken) || loginResponse.UserId <= 0 || string.IsNullOrWhiteSpace(loginResponse.Email) || string.IsNullOrWhiteSpace(loginResponse.FullName) || string.IsNullOrWhiteSpace(loginResponse.Role))
+                if(loginResponse == null || 
+                    string.IsNullOrWhiteSpace(loginResponse.AccessToken) || 
+                    string.IsNullOrWhiteSpace(loginResponse.RefreshToken) || 
+                    loginResponse.AccessTokenExpiresAtUtc <= DateTimeOffset.UtcNow ||
+                    loginResponse.UserId <= 0 || 
+                    string.IsNullOrWhiteSpace(loginResponse.Email) || 
+                    string.IsNullOrWhiteSpace(loginResponse.FullName) || 
+                    string.IsNullOrWhiteSpace(loginResponse.Role) 
+                    )
                 {
                     ModelState.AddModelError("", "Login response was invalid.");
 
                     return View(loginRequest);
                 }
 
+                //Load the existing Session
+                await HttpContext.Session.LoadAsync();
+
                 //Store JWT on the MVC server in Session
                 HttpContext.Session.SetString("AccessToken", loginResponse.AccessToken);
+
+                //Store refresh token
+                HttpContext.Session.SetString("RefreshToken", loginResponse.RefreshToken);
+
+                //Store JWT expiration time
+                HttpContext.Session.SetString("AccessTokenExpiresAtUtc", loginResponse.AccessTokenExpiresAtUtc.ToString("O"));
 
                 //Create an MVC identity
 
@@ -102,7 +119,7 @@ namespace FoodDelivery.MVC.Controllers
                 AuthenticationProperties properties = new AuthenticationProperties();
 
                 properties.IsPersistent = false;
-                properties.ExpiresUtc = DateTime.UtcNow.AddMinutes(20);
+                properties.ExpiresUtc = DateTime.UtcNow.AddHours(2);
 
                 await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, claimsPrincipal, properties);
 
@@ -155,6 +172,8 @@ namespace FoodDelivery.MVC.Controllers
             return RedirectToAction("Login");
         }
 
-        
+
+       
+
     }
 }

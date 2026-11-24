@@ -33,6 +33,7 @@ builder.Services.AddScoped(
     typeof(IGenricRepository<>),
     typeof(GenericRepository<>));
 
+builder.Services.AddScoped<RefreshTokenService>();
 
 // Add services to the container.
 builder.Services.AddControllers();
