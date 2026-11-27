@@ -1,5 +1,6 @@
 ﻿using FoodDelivery.Models.Requests;
 using FoodDelivery.Models.Responses;
+using FoodDelivery.MVC.ViewModels;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
@@ -17,6 +18,73 @@ namespace FoodDelivery.MVC.Controllers
         {
             _logger = logger;
             _httpClientFactory = httpClientFactory;
+        }
+
+        [HttpGet]
+        [AllowAnonymous]
+        public IActionResult Register()
+        {
+            return View(new RegisterViewModel());
+        }
+
+        [HttpPost]
+        [AllowAnonymous]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Register(RegisterViewModel registerViewModel)
+        {
+            // 1. Check form validation
+            if (!ModelState.IsValid)
+            {
+                return View(registerViewModel);
+            }
+
+            try
+            {
+                // 2. Create API client
+                HttpClient client = _httpClientFactory.CreateClient("FoodDeliveryAPI");
+
+                // 3. Prepare registration request
+                RegisterRequestDto registerRequest = new RegisterRequestDto();
+
+                registerRequest.FullName = registerViewModel.FullName;
+                registerRequest.Email = registerViewModel.EmailAddress;
+                registerRequest.Password = registerViewModel.Password;
+
+                // 4. Send registration request to API
+                HttpResponseMessage response = await client.PostAsJsonAsync("api/auth/register", registerRequest);
+
+                // 5. Check API response
+                if (response.IsSuccessStatusCode)
+                {
+                    TempData["SuccessMessage"] = "Registration successfull. Please login.";
+
+                    return RedirectToAction("Login");
+                }
+
+                // 6. Handle registration failure
+                string errorMessage = "Registration failed. Please try again.";
+
+                if(response.StatusCode == System.Net.HttpStatusCode.Conflict)
+                {
+                    errorMessage = "An account with this email already exists.";
+                }
+
+                ModelState.AddModelError("", errorMessage);
+            }
+            catch(HttpRequestException exception)
+            {
+                _logger.LogError(exception, "Registration API connection failed.");
+
+                ModelState.AddModelError("", "Unable to connect to the registration service.");
+            }
+            catch(System.Text.Json.JsonException exception)
+            {
+                _logger.LogError(exception, "Registration API returned invalid JSON.");
+
+                ModelState.AddModelError("", "Unable to read the registration response.");
+            }
+
+            return View(registerViewModel);
         }
 
         [HttpGet]
