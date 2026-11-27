@@ -1,33 +1,83 @@
-﻿using Microsoft.AspNetCore.DataProtection;
+﻿using FoodDelivery.Models.Responses;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Cryptography;
+using System.Text.Json;
 
 namespace FoodDelivery.MVC.Controllers
 {
     public class CartController : BaseController
     {
         private const string CartCookieName = "FoodDelivery.CartId";
+
         private readonly IDataProtector _protector;
         private readonly IWebHostEnvironment _environment;
+        private readonly IHttpClientFactory _httpClientFactory;
+        private readonly ILogger<CartController> _logger;
 
-        public CartController(IDataProtectionProvider dataProtectionProvider, IWebHostEnvironment environment)
+        public CartController(IDataProtectionProvider dataProtectionProvider, IWebHostEnvironment environment, ILogger<CartController> logger, IHttpClientFactory httpClientFactory)
         {
             _protector = dataProtectionProvider.CreateProtector("FoodDelivery.MVC.CartId.v1");
             _environment = environment;
+            _httpClientFactory = httpClientFactory;
+            _logger = logger;
         }
 
         [HttpGet]
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
-            string cardId = GetOrCreateCartId();
+            string cartId = GetOrCreateCartId();
 
             //Display the cart id only in development
             if (_environment.IsDevelopment())
             {
-                ViewBag.CartId = cardId;
+                ViewBag.CartId = cartId;
             }
 
-            return View();
+            CartResponseDto? cart = null;
+
+            try
+            {
+                HttpClient client = _httpClientFactory.CreateClient("FoodDeliveryAPI");
+
+                HttpResponseMessage response = await client.GetAsync($"api/cart/{cartId}");
+
+                if (response.IsSuccessStatusCode)
+                {
+                    string jsonResponse = await response.Content.ReadAsStringAsync();
+
+                    JsonSerializerOptions jsonOptions = new JsonSerializerOptions();
+
+                    jsonOptions.PropertyNameCaseInsensitive = true;
+
+                    cart = JsonSerializer.Deserialize<CartResponseDto>(jsonResponse, jsonOptions);
+
+                    
+                    if(cart == null)
+                    {
+                        ViewBag.Error = "Cart details could not be loaded.";
+                    }
+
+                }
+                else
+                {
+                    ViewBag.Error = "Cart details could not be loaded.";
+                }
+            }
+            catch(HttpRequestException exception)
+            {
+                _logger.LogError(exception, "Error while requesting cart details.");
+
+                ViewBag.Error = "Unable to connect to the Food Delivery API";
+            }
+            catch(JsonException exception)
+            {
+                _logger.LogError(exception, "Error while reading cart response");
+
+                ViewBag.Error = "Unable to read cart details.";
+            }
+
+            return View(cart);
         }
 
         private string GetOrCreateCartId()

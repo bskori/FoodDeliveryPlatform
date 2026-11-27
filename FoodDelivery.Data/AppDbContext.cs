@@ -12,6 +12,10 @@ public partial class AppDbContext : DbContext
     {
     }
 
+    public virtual DbSet<CartDetail> CartDetails { get; set; }
+
+    public virtual DbSet<CartHeader> CartHeaders { get; set; }
+
     public virtual DbSet<Category> Categories { get; set; }
 
     public virtual DbSet<Item> Items { get; set; }
@@ -22,6 +26,44 @@ public partial class AppDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<CartDetail>(entity =>
+        {
+            entity.HasIndex(e => new { e.CartHeaderId, e.ItemId }, "UX_CartDetails_CartHeaderId_ItemId").IsUnique();
+
+            entity.Property(e => e.CreatedAtUtc)
+                .HasPrecision(0)
+                .HasDefaultValueSql("(sysutcdatetime())");
+            entity.Property(e => e.UpdatedAtUtc)
+                .HasPrecision(0)
+                .HasDefaultValueSql("(sysutcdatetime())");
+
+            entity.HasOne(d => d.CartHeader).WithMany(p => p.CartDetails)
+                .HasForeignKey(d => d.CartHeaderId)
+                .HasConstraintName("FK_CartDetails_CartHeaders");
+
+            entity.HasOne(d => d.Item).WithMany(p => p.CartDetails)
+                .HasForeignKey(d => d.ItemId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_CartDetails_Items");
+        });
+
+        modelBuilder.Entity<CartHeader>(entity =>
+        {
+            entity.HasIndex(e => e.CartId, "UX_CartHeaders_CartId").IsUnique();
+
+            entity.Property(e => e.CartId).HasMaxLength(32);
+            entity.Property(e => e.CreatedAtUtc)
+                .HasPrecision(0)
+                .HasDefaultValueSql("(sysutcdatetime())");
+            entity.Property(e => e.UpdatedAtUtc)
+                .HasPrecision(0)
+                .HasDefaultValueSql("(sysutcdatetime())");
+
+            entity.HasOne(d => d.User).WithMany(p => p.CartHeaders)
+                .HasForeignKey(d => d.UserId)
+                .HasConstraintName("FK_CartHeaders_Users");
+        });
+
         modelBuilder.Entity<Category>(entity =>
         {
             entity.HasKey(e => e.CategoryId).HasName("PK__Categori__19093A0B5C09484D");

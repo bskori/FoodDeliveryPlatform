@@ -21,5 +21,7 @@ public partial class User
 
     public string PasswordHash { get; set; } = null!;
 
+    public virtual ICollection<CartHeader> CartHeaders { get; set; } = new List<CartHeader>();
+
     public virtual ICollection<RefreshToken> RefreshTokens { get; set; } = new List<RefreshToken>();
 }

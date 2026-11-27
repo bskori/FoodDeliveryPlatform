@@ -1,4 +1,6 @@
-﻿@{
+﻿@model FoodDelivery.Models.Responses.CartResponseDto
+
+@{
     ViewData["Title"] = "My Cart";
 }
 
@@ -6,38 +8,131 @@
 
     <h2 class="mb-4">My Shopping Cart</h2>
 
-    <div class="card shadow-sm">
+    @if(ViewBag.ErrorMessage != null)
+    {
+        <div class="alert alert-danger">@ViewBag.ErrorMessage</div>        
+    }
 
-        <div class="card-body">
+   @if(Model == null)
+    {
+        <div class="alert alert-warning">
+            Cart details could not be loaded.
+        </div>  
+    }
+    else if(Model.Items.Count == 0)
+    {
+        <div class="card shadow-sm">
+            <div class="card-body text-center py-5">
+                <h4>Your cart is empty!</h4>
+                <p class="text-muted">
+                    Browse our food items and add something delicious.
+                </p>
+                <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Browse Food</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="card shadow-sm">
 
-            <h5>Welcome to your cart!</h5>
+            <div class="card-body">
 
-            <p class="text-muted">
-                Your shopping cart has been initialized.
-            </p>
+                <div class="table-responsive">
 
-            @if (ViewBag.CartId != null)
-            {
-                <div class="alert alert-info">
+                    <table class="table align-middle">
 
-                    <strong>Development Test - Cart ID:</strong>
+                        <thead>
+                            <tr>
+                                <th>Food Item</th>
+                                <th>Price</th>
+                                <th>Quantity</th>
+                                <th>Line Total</th>
+                                <th>Availability</th>
+                            </tr>
+                        </thead>
 
-                    <p class="mt-2 mb-0 text-break">
-                        @ViewBag.CartId
-                    </p>
+                        <tbody>
+
+                            @foreach(var item in Model.Items)
+                            {
+                                <tr>
+                                    <td>
+                                        <strong>@item.Name</strong>
+                                    </td>
+
+                                    <td>
+                                        ₹@item.Price.ToString("N2")
+                                    </td>
+
+                                    <td>
+                                        @item.Quantity
+                                    </td>
+
+                                    <td>
+                                        @item.LineTotal.ToString("N2")
+                                    </td>
+
+                                    <td>
+                                        @item.Quantity
+                                    </td>
+
+                                    <td>
+                                        @if (item.IsAvailable)
+                                        {
+                                            <span class="badge bg-success">
+                                                Available
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">
+                                                Unavailable
+                                            </span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
 
                 </div>
-            }
 
-            <p>
-                Food items will appear here when
-                we implement the cart functionality.
-            </p>
+                <hr />
 
-            <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Browse Food</a>
+                <div class="d flex-column justify-content-between align-items-center">
+
+                    <h4>Grand Total</h4>
+
+                    <h4 class="text-success">
+                        ₹@Model.TotalAmount.ToString("N2")
+                    </h4>
+
+                </div>
+
+                <div class="mt-4">
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-primary">
+                        Continue Shopping
+                    </a>
+                </div>
+
+            </div>
 
         </div>
+    }
 
-    </div>
+    @if (ViewBag.CartId != null)
+    {
+        <div class="alert alert-info">
+
+            <strong>Development Test - Cart ID:</strong>
+
+            <p class="mt-2 mb-0 text-break">
+                @ViewBag.CartId
+            </p>
+
+        </div>
+    }
 
 </div>
