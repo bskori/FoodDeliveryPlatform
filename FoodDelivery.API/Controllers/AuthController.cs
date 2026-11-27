@@ -2,6 +2,7 @@
 using FoodDelivery.Data;
 using FoodDelivery.Data.Entities;
 using FoodDelivery.Models.Requests;
+using FoodDelivery.Models.Responses;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
@@ -27,6 +28,60 @@ namespace FoodDelivery.API.Controllers
             _passwordHasher = passwordHasher;
             _jwtTokenService = jwtTokenService;
             _refreshTokenService = refreshTokenService;
+        }
+
+        [HttpPost("register")]
+        [AllowAnonymous]
+        public async Task<IActionResult> Register(RegisterRequestDto request)
+        {
+            // 1. Prepare email
+            string email = request.Email.Trim();
+
+            string normalizedEmail = email.ToUpperInvariant();
+
+            // 2. Check whether email already exists
+            User? existingUser = await _context.Users.FirstOrDefaultAsync(u => u.NormalizedEmail == normalizedEmail);
+
+            if(existingUser != null)
+            {
+                return Conflict(new
+                {
+                    Message = "An user with this email already exists."
+                });
+            }
+
+            // 3. Create a new user object
+            User newUser = new User();
+
+            newUser.FullName = request.FullName.Trim();
+            newUser.Email = request.Email;
+            newUser.NormalizedEmail = normalizedEmail;
+
+            // 4. Assign a default role
+            newUser.Role = "Customer";
+
+            newUser.IsActive = true;
+            newUser.CreatedAt = DateTime.UtcNow;
+
+            // 5. Hash the password 
+            newUser.PasswordHash = _passwordHasher.HashPassword(newUser, request.Password);
+
+            // 6. Save user to database
+            _context.Users.Add(newUser);
+
+            await _context.SaveChangesAsync();
+
+            // 7. Prepare response
+            RegisterResponseDto response = new RegisterResponseDto();
+
+            response.Message = "Registration successfull.";
+            response.UserId = newUser.UserId;
+            response.FullName = newUser.FullName;
+            response.Email = newUser.Email;
+            response.Role = newUser.Role;
+
+            // 8. Return response
+            return Ok(response);
         }
 
         [HttpPost("login")]
