@@ -1,0 +1,43 @@
+﻿@model CheckoutResponseDto
+
+@{
+    ViewData["Title"] = "Checkout";
+}
+
+<div class="container mt-5">
+
+    <h2 class="mb-4">Checkout</h2>
+
+    <div class="card shadow-sm">
+
+        <div class="card-body">
+
+            <h4 class="mb-3">Order Summary</h4>
+
+            <hr />
+
+            <div class="d-flex justify-content-between mb-3">
+                <span>Total Items</span>
+                <strong>@Model.TotalItems</strong>
+            </div>
+
+            <div class="d-flex justify-content-between mb-3">
+                <span>Total Amount</span>
+                <strong class="text-success">
+                    ₹@Model.TotalAmount.ToString("N2")
+                </strong>
+            </div>
+
+            <hr />
+
+            <p class="text-muted">
+                Your checkout details have been verified.
+            </p>
+
+            <a asp-controller="Cart" asp-action="Index" class="btn btn-outline-primary">Back to Cart</a>
+
+        </div>
+
+    </div>
+
+</div>
