@@ -34,10 +34,180 @@
                 Your checkout details have been verified.
             </p>
 
-            <a asp-controller="Cart" asp-action="Index" class="btn btn-outline-primary">Back to Cart</a>
+            @Html.AntiForgeryToken()
+
+            <button type="button"
+                    id="payNowButton"
+                    class="btn btn-success">
+                Pay Now ₹@Model.TotalAmount.ToString("N2")
+            </button>
+
+            <a asp-controller="Cart"
+               asp-action="Index"
+               class="btn btn-outline-primary">
+                Back to Cart
+            </a>
+
+            <div id="paymentMessage" class="mt-3"></div>
 
         </div>
-
     </div>
-
 </div>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<script>
+
+    const payNowButton = document.getElementById("payNowButton");
+
+    const paymentMessage = document.getElementById("paymentMessage");
+
+    const createOrderUrl = '@Url.Action("CreatePaymentOrder", "Cart")';
+
+    const capturePaymentUrl = '@Url.Action("CapturePayment", "Cart")';
+
+    const antiForgeryToken =
+        document.querySelector('input[name="__RequestVerificationToken"]').value;
+
+
+    payNowButton.addEventListener("click", async function () {
+
+        payNowButton.disabled = true;
+
+        paymentMessage.innerHTML = "";
+
+        try {
+
+            // 1. Request a Razorpay order from MVC
+
+            const formData = new FormData();
+
+            formData.append("__RequestVerificationToken", antiForgeryToken);
+
+            const orderResponse = await fetch(createOrderUrl, {
+                method: "POST",
+                body: formData
+            });
+
+            const orderData = await orderResponse.json();
+
+            if (!orderResponse.ok) {
+
+                throw new Error(orderData.message || "Unable to create payment order.");
+            }
+
+
+            // 2. Configure Razorpay Checkout
+
+            const options = {
+
+                key: orderData.razorpayKeyId,
+
+                amount: orderData.amount,
+
+                currency: orderData.currency,
+
+                name: "Food Delivery",
+
+                description: "Food Order Payment",
+
+                order_id: orderData.razorpayOrderId,
+
+
+                // 3. This function runs after successful checkout
+
+                handler: async function (razorpayResponse) {
+
+                    try {
+
+                        const captureFormData = new FormData();
+
+                        captureFormData.append("__RequestVerificationToken", antiForgeryToken);
+
+                        captureFormData.append(
+                            "PaymentId",
+                            razorpayResponse.razorpay_payment_id
+                        );
+
+                        captureFormData.append(
+                            "RazorpayOrderId",
+                            razorpayResponse.razorpay_order_id
+                        );
+
+
+                        // 4. Send payment details to MVC CapturePayment action
+
+                        const captureResponse = await fetch(capturePaymentUrl, {
+                            method: "POST",
+                            body: captureFormData
+                        });
+
+                        const captureData = await captureResponse.json();
+
+                        if (!captureResponse.ok) {
+
+                            throw new Error(
+                                captureData.message || "Payment capture failed."
+                            );
+                        }
+
+
+                        // 5. Display payment result
+
+                        paymentMessage.innerHTML =
+                            '<div class="alert alert-success">' +
+                            'Payment successful! Payment ID: ' +
+                            captureData.paymentId +
+                            '</div>';
+
+                    }
+                    catch (error) {
+
+                        paymentMessage.innerHTML =
+                            '<div class="alert alert-danger">' +
+                            error.message +
+                            '</div>';
+
+                    }
+
+                }
+
+            };
+
+
+            // 6. Open Razorpay Checkout popup
+
+            const razorpay = new Razorpay(options);
+
+
+            // Handle payment failure
+
+            razorpay.on("payment.failed", function (response) {
+
+                paymentMessage.innerHTML =
+                    '<div class="alert alert-danger">' +
+                    response.error.description +
+                    '</div>';
+
+            });
+
+            razorpay.open();
+
+        }
+        catch (error) {
+
+            paymentMessage.innerHTML =
+                '<div class="alert alert-danger">' +
+                error.message +
+                '</div>';
+
+        }
+        finally {
+
+            payNowButton.disabled = false;
+
+        }
+
+    });
+
+</script>

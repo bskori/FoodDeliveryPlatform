@@ -24,6 +24,8 @@ public partial class AppDbContext : DbContext
 
     public virtual DbSet<User> Users { get; set; }
 
+    public virtual DbSet<Payment> Payments { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<CartDetail>(entity =>
@@ -126,6 +128,39 @@ public partial class AppDbContext : DbContext
             entity.Property(e => e.NormalizedEmail).HasMaxLength(256);
             entity.Property(e => e.PasswordHash).HasMaxLength(500);
             entity.Property(e => e.Role).HasMaxLength(30);
+        });
+
+        modelBuilder.Entity<Payment>(entity =>
+        {
+            entity.HasKey(e => e.PaymentId);
+
+            entity.HasIndex(e => e.RazorpayPaymentId, "UX_Payments_RazorpayPaymentId")
+                .IsUnique()
+                .HasFilter("[RazorpayPaymentId] IS NOT NULL");
+
+            entity.Property(e => e.RazorpayOrderId)
+                .HasMaxLength(100);
+
+            entity.Property(e => e.RazorpayPaymentId)
+                .HasMaxLength(100);
+
+            entity.Property(e => e.Amount)
+                .HasColumnType("decimal(10, 2)");
+
+            entity.Property(e => e.Currency)
+                .HasMaxLength(10)
+                .HasDefaultValue("INR");
+
+            entity.Property(e => e.Status)
+                .HasMaxLength(30);
+
+            entity.Property(e => e.CreatedAtUtc)
+                .HasPrecision(0)
+                .HasDefaultValueSql("(sysutcdatetime())");
+
+            entity.Property(e => e.UpdatedAtUtc)
+                .HasPrecision(0)
+                .HasDefaultValueSql("(sysutcdatetime())");
         });
 
         OnModelCreatingPartial(modelBuilder);

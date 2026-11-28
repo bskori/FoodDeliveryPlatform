@@ -139,6 +139,91 @@ namespace FoodDelivery.MVC.Controllers
             }
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CreatePaymentOrder()
+        {
+            // 1. Get the customer's cart ID
+            string cartId = GetOrCreateCartId();
+
+            // 2. Prepare the payment order request
+            CreatePaymentOrderRequestDto request = new CreatePaymentOrderRequestDto();
+
+            request.CartId = cartId;
+
+            try
+            {
+                // 3. Create the API client
+                HttpClient client = _httpClientFactory.CreateClient("FoodDeliveryAPI");
+
+                // 4. Send request to the API
+                HttpResponseMessage response = await client.PostAsJsonAsync("api/order/create-payment-order", request);
+
+                // 5. Read the API response 
+                string jsonResponse = await response.Content.ReadAsStringAsync();
+
+                // 6. Return the API response to javascript
+                return new ContentResult
+                {
+                    Content = jsonResponse,
+                    ContentType = "application/json",
+                    StatusCode = (int)response.StatusCode
+                };
+            }
+            catch(HttpRequestException exception)
+            {
+                _logger.LogError(exception, "Payment order API connection failed.");
+
+                return StatusCode(503, new
+                {
+                    Message = "Unable connect to the payment service."
+                });
+            }
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CapturePayment([FromForm] CapturePaymentRequestDto request)
+        {
+            // 1. Validate the request 
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(new
+                {
+                    Message = "Invalid payment details"
+                });
+            }
+
+            try
+            {
+                // 2. Create the API client
+                HttpClient client = _httpClientFactory.CreateClient("FoodDeliveryAPI");
+
+                // 3. Send payment details to the API
+                HttpResponseMessage response = await client.PostAsJsonAsync("api/order/capture-payment", request);
+
+                // 4. Read the API response
+                string responseJson = await response.Content.ReadAsStringAsync();
+
+                // 5. Return the response to the browser
+                return new ContentResult
+                {
+                    Content = responseJson,
+                    ContentType = "application/json",
+                    StatusCode = (int)response.StatusCode
+                };
+            }
+            catch(HttpRequestException exception)
+            {
+                _logger.LogError(exception, "Payment capture API connection failed.");
+
+                return StatusCode(503, new
+                {
+                    Message = "Unable to connect to the payment service."
+                });
+            }
+        }
+
         private string GetOrCreateCartId()
         {
             //1. Read the existing cookie

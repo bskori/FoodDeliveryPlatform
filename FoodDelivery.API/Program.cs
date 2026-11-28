@@ -9,8 +9,11 @@ using Microsoft.IdentityModel.Tokens;
 using FoodDelivery.API.Services;
 using Microsoft.AspNetCore.Identity;
 using FoodDelivery.Data.Entities;
+using FoodDelivery.API.Configuration;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.Configure<RazorpaySettings>(builder.Configuration.GetSection("Razorpay"));
 
 var connectionString = builder.Configuration
     .GetConnectionString("FoodDeliveryConnection")
@@ -34,6 +37,10 @@ builder.Services.AddScoped(
     typeof(GenericRepository<>));
 
 builder.Services.AddScoped<RefreshTokenService>();
+
+builder.Services.AddScoped<PaymentService>();
+
+builder.Services.AddScoped<IPaymentRepository, PaymentRepository>();
 
 // Add services to the container.
 builder.Services.AddControllers();
