@@ -29,5 +29,10 @@ namespace FoodDelivery.Data.Repositories.Implementations
                     new object[] { id },
                     cancellationToken);
         }
+
+        public async Task<List<T>> GetAllFromStoredProcedureAsync(FormattableString storedProcedure, CancellationToken cancellationToken = default)
+        {
+            return await _context.Set<T>().FromSqlInterpolated(storedProcedure).AsNoTracking().ToListAsync(cancellationToken);
+        }
     }
 }

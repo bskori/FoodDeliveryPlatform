@@ -25,7 +25,7 @@ namespace FoodDelivery.API.Controllers
         public async Task<IActionResult> GetAllItems(CancellationToken cancellationToken)
         {
             var items = await _itemRepository
-                .GetAllAsync(cancellationToken);
+                .GetAllFromStoredProcedureAsync($"EXEC dbo.GetAllItems" , cancellationToken);
 
             var itemDtos = _mapper.Map<List<ItemDto>>(items);
 

@@ -11,5 +11,7 @@ namespace FoodDelivery.Data.Repositories.Interfaces
             CancellationToken cancellationToken = default);
 
         Task<T?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
+
+        Task<List<T>> GetAllFromStoredProcedureAsync(FormattableString storedProcedure, CancellationToken cancellationToken = default);
     }
 }
