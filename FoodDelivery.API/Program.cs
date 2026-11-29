@@ -25,6 +25,9 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(connectionString);
 });
 
+//Register application health check
+builder.Services.AddHealthChecks().AddDbContextCheck<AppDbContext>("database");
+
 builder.Services.AddAutoMapper(
     configuration =>
     {
@@ -110,5 +113,9 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+
+
+//Health Check Endpoint
+app.MapHealthChecks("/health");
 
 app.Run();
