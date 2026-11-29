@@ -10,8 +10,22 @@ using FoodDelivery.API.Services;
 using Microsoft.AspNetCore.Identity;
 using FoodDelivery.Data.Entities;
 using FoodDelivery.API.Configuration;
+using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Configure Serilog
+builder.Host.UseSerilog((context, configuration) =>
+{
+    configuration
+        .MinimumLevel.Information()
+        .Enrich.FromLogContext()
+        .WriteTo.Console()
+        .WriteTo.File(
+            "Logs/food-delivery-.log",
+            rollingInterval: RollingInterval.Day
+        );
+});
 
 builder.Services.Configure<RazorpaySettings>(builder.Configuration.GetSection("Razorpay"));
 
@@ -101,6 +115,9 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
+
+// Enable Serilog request logging
+app.UseSerilogRequestLogging();
 
 app.UseHttpsRedirection();
 
