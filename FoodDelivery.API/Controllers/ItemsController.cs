@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using FoodDelivery.API.Filters;
 using FoodDelivery.Data;
 using FoodDelivery.Data.Entities;
 using FoodDelivery.Data.Repositories.Interfaces;
@@ -21,6 +22,7 @@ namespace FoodDelivery.API.Controllers
             _mapper = mapper;
         }
 
+        [ServiceFilter(typeof(ActionLoggingFilter))]
         [HttpGet]
         public async Task<IActionResult> GetAllItems(CancellationToken cancellationToken)
         {

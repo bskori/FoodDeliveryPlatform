@@ -11,6 +11,7 @@ using Microsoft.AspNetCore.Identity;
 using FoodDelivery.Data.Entities;
 using FoodDelivery.API.Configuration;
 using Serilog;
+using FoodDelivery.API.Filters;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -62,6 +63,9 @@ builder.Services.AddScoped<IPaymentRepository, PaymentRepository>();
 // Add services to the container.
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+
+builder.Services.AddScoped<ActionLoggingFilter>();
+
 builder.Services.AddOpenApi();
 
 var jwtIssuer = builder.Configuration["Jwt:Issuer"]
