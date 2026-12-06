@@ -1,19 +1,299 @@
-﻿@{
+﻿
+@{
     ViewData["Title"] = "Session Expired";
 }
 
-<div class="container mt-5">
+<style>
+    /* ==========================================
+       SESSION EXPIRED PAGE
+    ========================================== */
 
-    <h3>Your session has expired.</h3>
+    .session-page {
+        background: #fffaf6;
+        min-height: 75vh;
+        padding: clamp(30px, 6vw, 75px) 12px;
+        display: flex;
+        align-items: center;
+    }
 
-    <p>Please sign in again to continue.</p>
+    /* ==========================================
+       SESSION CARD
+    ========================================== */
 
-    <form asp-controller="Account" asp-action="Logout" method="post">
+    .session-card {
+        width: 100%;
+        max-width: 500px;
+        margin: 0 auto;
+        border: none;
+        border-radius: 18px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.07);
+        overflow: hidden;
+    }
 
-        @Html.AntiForgeryToken()
+    /* ==========================================
+       HEADER
+    ========================================== */
 
-        <button type="submit" class="btn btn-primary">Return to Login</button>
+    .session-header {
+        background: #fff0e3;
+        padding: clamp(24px, 5vw, 35px) 20px;
+        text-align: center;
+    }
 
-    </form>
+    .session-brand {
+        color: #e65c1e;
+        font-size: clamp(21px, 4vw, 25px);
+        font-weight: 800;
+    }
+
+    /* ==========================================
+       SESSION ICON
+    ========================================== */
+
+    .session-icon {
+        width: 75px;
+        height: 75px;
+        margin: 20px auto;
+        border-radius: 50%;
+        background: #ffffff;
+        color: #e65c1e;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .session-icon svg {
+        width: 38px;
+        height: 38px;
+    }
+
+    /* ==========================================
+       TEXT
+    ========================================== */
+
+    .session-title {
+        color: #29231f;
+        font-weight: 750;
+        font-size: clamp(21px, 4vw, 27px);
+    }
+
+    .session-subtitle {
+        color: #777;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    /* ==========================================
+       BODY
+    ========================================== */
+
+    .session-body {
+        padding: clamp(22px, 5vw, 35px);
+        text-align: center;
+    }
+
+    .session-body p {
+        font-size: 14px;
+        line-height: 1.7;
+    }
+
+    /* ==========================================
+       BUTTON
+    ========================================== */
+
+    .session-button {
+        background: #e65c1e;
+        border: 1px solid #e65c1e;
+        color: white;
+        min-height: 48px;
+        padding: 12px 25px;
+        border-radius: 9px;
+        font-weight: 700;
+        font-size: 15px;
+        transition: background 0.2s ease;
+    }
+
+    .session-button:hover {
+        background: #c94a13;
+        border-color: #c94a13;
+        color: white;
+    }
+
+    /* ==========================================
+       FOOTER
+    ========================================== */
+
+    .session-footer {
+        color: #999;
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    /* ==========================================
+       TABLET
+    ========================================== */
+
+    @@media (max-width: 767.98px) {
+
+        .session-page {
+            min-height: 70vh;
+            padding: 35px 15px;
+        }
+
+        .session-card {
+            max-width: 460px;
+            border-radius: 15px;
+        }
+
+        .session-header {
+            padding: 28px 18px;
+        }
+
+    }
+
+    /* ==========================================
+       SMALL MOBILE
+    ========================================== */
+
+    @@media (max-width: 575.98px) {
+
+        .session-page {
+            padding: 25px 12px;
+        }
+
+        .session-card {
+            border-radius: 13px;
+        }
+
+        .session-header {
+            padding: 25px 16px;
+        }
+
+        .session-icon {
+            width: 65px;
+            height: 65px;
+            margin: 17px auto;
+        }
+
+        .session-icon svg {
+            width: 33px;
+            height: 33px;
+        }
+
+        .session-title {
+            font-size: 22px;
+        }
+
+        .session-subtitle {
+            font-size: 13px;
+        }
+
+        .session-body {
+            padding: 22px 17px;
+        }
+
+        .session-body p {
+            font-size: 13px;
+        }
+
+        .session-button {
+            min-height: 46px;
+            font-size: 14px;
+        }
+
+        .session-footer {
+            font-size: 12px;
+        }
+
+    }
+
+</style>
+
+
+<div class="session-page">
+
+    <div class="container">
+
+        <div class="row justify-content-center">
+
+            <div class="col-12 col-sm-10 col-md-8 col-lg-6">
+
+                <div class="card session-card">
+
+                    <!-- Header -->
+                    <div class="session-header">
+
+                        <div class="session-brand">
+                            FoodDelivery
+                        </div>
+
+                        <div class="session-icon">
+
+                            <svg xmlns="http://www.w3.org/2000/svg"
+                                 viewBox="0 0 24 24"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="1.8"
+                                 stroke-linecap="round"
+                                 stroke-linejoin="round">
+
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <path d="M12 6v6l4 2"></path>
+
+                            </svg>
+
+                        </div>
+
+                        <h3 class="session-title mb-2">
+                            Your Session Has Expired
+                        </h3>
+
+                        <p class="session-subtitle mb-0">
+                            Your login session has ended for security reasons.
+                        </p>
+
+                    </div>
+
+
+                    <!-- Message and Action -->
+                    <div class="session-body">
+
+                        <p class="text-muted mb-4">
+                            Please sign in again to continue enjoying your
+                            favourite food and manage your orders.
+                        </p>
+
+                        <form asp-controller="Account"
+                              asp-action="Logout"
+                              method="post">
+
+                            @Html.AntiForgeryToken()
+
+                            <button type="submit"
+                                    class="btn session-button w-100">
+
+                                Return to Login
+
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Footer -->
+                <div class="text-center session-footer mt-3">
+
+                    &copy; @DateTime.Now.Year FoodDelivery. All rights reserved.
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
 
 </div>

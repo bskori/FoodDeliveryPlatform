@@ -1,0 +1,75 @@
+﻿
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>@ViewData["Title"] - FoodDelivery Admin</title>
+
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <link rel="stylesheet"
+          href="~/css/site.css"
+          asp-append-version="true" />
+
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+
+<body class="d-flex flex-column min-vh-100">
+
+    <!-- Admin Navigation Only -->
+    <header>
+        <nav class="navbar navbar-expand-lg bg-dark navbar-dark shadow-sm">
+            <div class="container">
+
+                <a class="navbar-brand fw-bold"
+                   asp-controller="Admin"
+                   asp-action="Index">
+
+                    Food<span style="color:#ff884d;">Delivery</span>
+                    <span class="small ms-2 text-secondary">ADMIN</span>
+
+                </a>
+
+                <div class="ms-auto">
+
+                    <form asp-controller="Account"
+                          asp-action="Logout"
+                          method="post"
+                          class="m-0">
+
+                        @Html.AntiForgeryToken()
+
+                        <button type="submit"
+                                class="btn btn-outline-light btn-sm">
+                            Logout
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+        </nav>
+    </header>
+
+    <!-- Admin Page Content -->
+    <main class="flex-grow-1">
+        @RenderBody()
+    </main>
+
+    <footer class="bg-light border-top py-3 mt-auto">
+        <div class="container text-center text-muted small">
+            &copy; @DateTime.Now.Year FoodDelivery Administration.
+            All rights reserved.
+        </div>
+    </footer>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

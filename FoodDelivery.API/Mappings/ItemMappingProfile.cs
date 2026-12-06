@@ -10,6 +10,8 @@ namespace FoodDelivery.API.Mappings
         public ItemMappingProfile()
         {
             CreateMap<Item, ItemDto>();
+
+            CreateMap<Category, CategoryDto>();
         }
     }
 }

@@ -4,10 +4,10 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>66efc2c4-b2ad-45dd-bd58-a38a0d14c912</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\FoodDelivery.API\FoodDelivery.API.csproj" />
     <ProjectReference Include="..\FoodDelivery.Models\FoodDelivery.Models.csproj" />
   </ItemGroup>
 

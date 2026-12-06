@@ -1,60 +1,385 @@
-﻿@model FoodDelivery.Models.Requests.LoginRequestDto
+﻿
+@model FoodDelivery.Models.Requests.LoginRequestDto
 
 @{
-    ViewData["Title"] = "Login";
+    ViewData["Title"] = "Customer Login";
 }
 
-<div class="container mt-5">
+<style>
+    /* ==========================================
+       LOGIN PAGE
+    ========================================== */
 
-    <div class="row justify-content-center">
-    
-        <div class="col-md-5">
+    .login-page {
+        background: #fffaf6;
+        min-height: 75vh;
+        padding: clamp(30px, 6vw, 65px) 12px;
+        display: flex;
+        align-items: center;
+    }
 
-            <div class="card shadow-sm">
+    /* ==========================================
+       LOGIN CARD
+    ========================================== */
 
-                <div class="card-body p-4">
+    .login-card {
+        width: 100%;
+        max-width: 500px;
+        margin: 0 auto;
+        border: none;
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.07);
+    }
 
-                    <h3 class="mb-3 text-center"> 
-                        Customer Login
-                    </h3>
+    /* ==========================================
+       LOGIN HEADER
+    ========================================== */
 
-                    @if(TempData["SuccessMessage"] != null)
-                    {
-                        <div class="alert alert-success">
-                            @TempData["SuccessMessage"]
+    .login-banner {
+        background: #fff0e3;
+        padding: clamp(24px, 5vw, 35px) 20px;
+        text-align: center;
+    }
+
+    .login-brand {
+        color: #e65c1e;
+        font-size: clamp(21px, 4vw, 25px);
+        font-weight: 800;
+    }
+
+    .login-title {
+        color: #29231f;
+        font-weight: 750;
+        font-size: clamp(22px, 4vw, 28px);
+    }
+
+    .login-subtitle {
+        color: #777;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    /* ==========================================
+       LOGIN FORM
+    ========================================== */
+
+    .login-form {
+        padding: clamp(20px, 5vw, 35px);
+    }
+
+    .login-form .form-label {
+        color: #39312c;
+        font-weight: 600;
+        font-size: 14px;
+        margin-bottom: 8px;
+    }
+
+    .login-form .form-control {
+        width: 100%;
+        min-height: 48px;
+        padding: 12px 14px;
+        border: 1px solid #e5e0dc;
+        border-radius: 9px;
+        font-size: 15px;
+    }
+
+    .login-form .form-control:focus {
+        border-color: #e65c1e;
+        box-shadow: 0 0 0 0.2rem rgba(230, 92, 30, 0.12);
+    }
+
+    /* ==========================================
+       LOGIN BUTTON
+    ========================================== */
+
+    .login-button {
+        background: #e65c1e;
+        border: 1px solid #e65c1e;
+        color: white;
+        min-height: 48px;
+        padding: 12px;
+        border-radius: 9px;
+        font-weight: 700;
+        font-size: 16px;
+        transition: background 0.2s ease;
+    }
+
+    .login-button:hover {
+        background: #c94a13;
+        border-color: #c94a13;
+        color: white;
+    }
+
+    /* ==========================================
+       REGISTER LINK
+    ========================================== */
+
+    .login-register {
+        font-size: 14px;
+        line-height: 1.8;
+    }
+
+    .login-register a {
+        color: #e65c1e;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .login-register a:hover {
+        text-decoration: underline;
+    }
+
+    /* ==========================================
+       VALIDATION MESSAGES
+    ========================================== */
+
+    .login-form .text-danger {
+        font-size: 13px;
+        overflow-wrap: anywhere;
+    }
+
+    .validation-summary-errors ul {
+        padding-left: 20px;
+        margin-bottom: 0;
+    }
+
+    /* ==========================================
+       FOOTER
+    ========================================== */
+
+    .login-footer {
+        color: #999;
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    /* ==========================================
+       TABLET
+    ========================================== */
+
+    @@media (max-width: 991.98px) {
+
+        .login-page {
+            min-height: 75vh;
+        }
+
+    }
+
+    /* ==========================================
+       MOBILE
+    ========================================== */
+
+    @@media (max-width: 767.98px) {
+
+        .login-page {
+            min-height: 70vh;
+            padding: 35px 15px;
+        }
+
+        .login-card {
+            max-width: 460px;
+            border-radius: 15px;
+        }
+
+        .login-banner {
+            padding: 28px 18px;
+        }
+
+        .login-form {
+            padding: 25px;
+        }
+
+    }
+
+    /* ==========================================
+       SMALL MOBILE
+    ========================================== */
+
+    @@media (max-width: 575.98px) {
+
+        .login-page {
+            padding: 25px 12px;
+        }
+
+        .login-card {
+            border-radius: 13px;
+        }
+
+        .login-banner {
+            padding: 25px 16px;
+        }
+
+        .login-title {
+            font-size: 23px;
+        }
+
+        .login-subtitle {
+            font-size: 13px;
+        }
+
+        .login-form {
+            padding: 20px 17px;
+        }
+
+        .login-form .form-control {
+            min-height: 46px;
+            font-size: 14px;
+        }
+
+        .login-button {
+            min-height: 47px;
+            font-size: 15px;
+        }
+
+        .login-register {
+            font-size: 13px;
+        }
+
+        .login-footer {
+            font-size: 12px;
+        }
+
+    }
+
+</style>
+
+
+<div class="login-page">
+
+    <div class="container">
+
+        <div class="row justify-content-center">
+
+            <div class="col-12 col-sm-10 col-md-8 col-lg-6">
+
+                <div class="card login-card">
+
+                    <!-- Login Header -->
+                    <div class="login-banner">
+
+                        <div class="login-brand mb-2">
+                            FoodDelivery
                         </div>
-                    }
 
-                    <form asp-controller="Account" asp-action="Login" method="post">
+                        <h3 class="login-title mb-2">
+                            Welcome Back!
+                        </h3>
 
-                        @Html.AntiForgeryToken()
+                        <p class="login-subtitle mb-0">
+                            Login to continue enjoying delicious food.
+                        </p>
 
-                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3">
+                    </div>
+
+
+                    <!-- Login Form -->
+                    <div class="login-form">
+
+                        <!-- Success Message -->
+                        @if (TempData["SuccessMessage"] != null)
+                        {
+                            <div class="alert alert-success alert-dismissible fade show"
+                                 role="alert">
+
+                                @TempData["SuccessMessage"]
+
+                                <button type="button"
+                                        class="btn-close"
+                                        data-bs-dismiss="alert"
+                                        aria-label="Close">
+                                </button>
+
+                            </div>
+                        }
+
+
+                        <form asp-controller="Account"
+                              asp-action="Login"
+                              method="post">
+
+                            @Html.AntiForgeryToken()
+
+                            <!-- Validation Summary -->
+                            <div asp-validation-summary="ModelOnly"
+                                 class="text-danger mb-3">
+                            </div>
+
+
+                            <!-- Email -->
+                            <div class="mb-4">
+
+                                <label asp-for="Email"
+                                       class="form-label">
+                                </label>
+
+                                <input asp-for="Email"
+                                       type="email"
+                                       class="form-control"
+                                       placeholder="Enter your email address"
+                                       autocomplete="username" />
+
+                                <span asp-validation-for="Email"
+                                      class="text-danger">
+                                </span>
+
+                            </div>
+
+
+                            <!-- Password -->
+                            <div class="mb-4">
+
+                                <label asp-for="Password"
+                                       class="form-label">
+                                </label>
+
+                                <input asp-for="Password"
+                                       type="password"
+                                       class="form-control"
+                                       placeholder="Enter your password"
+                                       autocomplete="current-password" />
+
+                                <span asp-validation-for="Password"
+                                      class="text-danger">
+                                </span>
+
+                            </div>
+
+
+                            <!-- Login Button -->
+                            <button type="submit"
+                                    class="btn login-button w-100">
+
+                                Login
+
+                            </button>
+
+                        </form>
+
+
+                        <!-- Register Link -->
+                        <div class="login-register text-center mt-4">
+
+                            <span class="text-muted">
+                                Don't have an account?
+                            </span>
+
+                            <a asp-controller="Account"
+                               asp-action="Register">
+                                Create Account
+                            </a>
+
                         </div>
 
-                        <div class="mb-3">
+                    </div>
 
-                            <label asp-for="Email" class="form-label"></label>
+                </div>
 
-                            <input asp-for="Email" class="form-control" autocomplete="username"/>
 
-                            <span asp-validation-for="Email" class="text-danger"></span>
+                <!-- Footer -->
+                <div class="text-center login-footer mt-3">
 
-                        </div>
-
-                        <div class="mb-3">
-
-                            <label asp-for="Password" class="form-label"></label>
-
-                            <input asp-for="Password" class="form-control" autocomplete="current-password" />
-
-                            <span asp-validation-for="Password" class="text-danger"></span>
-
-                        </div>
-
-                        <button type="submit" class="btn btn-primary w-100">Login</button>
-
-                    </form>
+                    &copy; @DateTime.Now.Year FoodDelivery. All rights reserved.
 
                 </div>
 
@@ -65,3 +390,10 @@
     </div>
 
 </div>
+
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+}

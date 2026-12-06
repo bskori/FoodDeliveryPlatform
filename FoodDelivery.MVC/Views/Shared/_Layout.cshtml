@@ -1,27 +1,372 @@
-﻿<!DOCTYPE html>
+﻿
+<!DOCTYPE html>
 <html lang="en">
+
 <head>
+
     <meta charset="utf-8" />
+
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - FoodDelivery.MVC</title>
+
+    <title>@ViewData["Title"] - FoodDelivery</title>
+
     <script type="importmap"></script>
+
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+
     <link rel="stylesheet" href="~/FoodDelivery.MVC.styles.css" asp-append-version="true" />
+
+
+    <style>
+
+        /* ==========================================
+           GLOBAL LAYOUT
+        ========================================== */
+
+        html {
+            min-height: 100%;
+        }
+
+        body {
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-color: #ffffff;
+        }
+
+
+        /* ==========================================
+           NAVBAR
+        ========================================== */
+
+        .main-navbar {
+            background-color: #ffffff;
+            border-bottom: 1px solid #eeeeee;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+            z-index: 1030;
+        }
+
+        .main-navbar .container {
+            min-height: 70px;
+        }
+
+
+        /* ==========================================
+           BRAND
+        ========================================== */
+
+        .brand-mark {
+            background-color: #e65c1e;
+            color: white;
+            width: 38px;
+            height: 38px;
+            min-width: 38px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+        }
+
+        .navbar-brand {
+            color: #29231f !important;
+            font-size: 21px;
+            letter-spacing: -0.5px;
+            white-space: nowrap;
+        }
+
+        .brand-accent {
+            color: #e65c1e;
+        }
+
+
+        /* ==========================================
+           NAVIGATION LINKS
+        ========================================== */
+
+        .main-navbar .nav-link {
+            color: #514943;
+            font-weight: 600;
+            padding: 10px 15px !important;
+            transition: color 0.2s ease,
+                        background-color 0.2s ease;
+            border-radius: 8px;
+        }
+
+        .main-navbar .nav-link:hover {
+            color: #e65c1e;
+            background-color: #fff5ef;
+        }
+
+
+        /* ==========================================
+           CART LINK
+        ========================================== */
+
+        .cart-nav-link {
+            border: 1px solid #eeeeee;
+            border-radius: 8px;
+            gap: 8px;
+        }
+
+        .cart-nav-link:hover {
+            border-color: #e65c1e;
+        }
+
+        #cartCountBadge {
+            font-size: 11px;
+            min-width: 20px;
+            min-height: 20px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #cartCountBadge.d-none {
+            display: none !important;
+        }
+
+
+        /* ==========================================
+           LOGIN BUTTON
+        ========================================== */
+
+        .login-button {
+            background-color: #e65c1e;
+            border-color: #e65c1e;
+            color: white;
+            border-radius: 8px;
+            font-weight: 600;
+            padding: 9px 20px;
+            white-space: nowrap;
+        }
+
+        .login-button:hover {
+            background-color: #c94a13;
+            border-color: #c94a13;
+            color: white;
+        }
+
+
+        /* ==========================================
+           ACCOUNT ACTIONS
+        ========================================== */
+
+        .navbar-account-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .navbar-account-actions form {
+            margin: 0;
+        }
+
+        .navbar-welcome {
+            color: #514943;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+
+        /* ==========================================
+           MOBILE NAVBAR TOGGLE
+        ========================================== */
+
+        .main-navbar .navbar-toggler {
+            border: 1px solid #eeeeee;
+            border-radius: 8px;
+            padding: 7px 10px;
+            box-shadow: none;
+        }
+
+        .main-navbar .navbar-toggler:focus {
+            box-shadow: 0 0 0 3px rgba(230, 92, 30, 0.15);
+        }
+
+
+        /* ==========================================
+           MAIN CONTENT
+        ========================================== */
+
+        main {
+            width: 100%;
+        }
+
+
+        /* ==========================================
+           FOOTER
+        ========================================== */
+
+        .main-footer {
+            background-color: #29231f;
+            color: #ffffff;
+            padding: 25px 0;
+            margin-top: auto;
+        }
+
+        .main-footer p {
+            margin: 0;
+            color: #c9c2bd;
+            line-height: 1.6;
+        }
+
+        .main-footer h5 {
+            font-size: 20px;
+        }
+
+
+        /* ==========================================
+           TABLET RESPONSIVENESS
+        ========================================== */
+
+        @@media (max-width: 991.98px) {
+
+            .main-navbar .container {
+                padding-top: 8px;
+                padding-bottom: 8px;
+            }
+
+            .main-navbar .navbar-collapse {
+                padding-top: 15px;
+                padding-bottom: 10px;
+            }
+
+            .main-navbar .navbar-nav {
+                gap: 4px;
+            }
+
+            .main-navbar .nav-link {
+                padding: 11px 12px !important;
+            }
+
+            .navbar-account-actions {
+                border-top: 1px solid #eeeeee;
+                padding-top: 15px;
+                margin-top: 12px;
+                flex-wrap: wrap;
+            }
+
+            .cart-nav-link {
+                display: inline-flex !important;
+                width: fit-content;
+            }
+
+        }
+
+
+        /* ==========================================
+           MOBILE RESPONSIVENESS
+        ========================================== */
+
+        @@media (max-width: 575.98px) {
+
+            .main-navbar .container {
+                padding-left: 14px;
+                padding-right: 14px;
+            }
+
+            .navbar-brand {
+                font-size: 19px;
+                gap: 7px !important;
+            }
+
+            .brand-mark {
+                width: 35px;
+                height: 35px;
+                min-width: 35px;
+                border-radius: 9px;
+            }
+
+            .main-navbar .navbar-toggler {
+                padding: 6px 8px;
+            }
+
+            .navbar-account-actions {
+                align-items: stretch;
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .navbar-account-actions .btn {
+                width: 100%;
+            }
+
+            .navbar-account-actions .navbar-welcome {
+                margin-bottom: 3px;
+            }
+
+            .navbar-account-actions form {
+                width: 100%;
+            }
+
+            .main-footer {
+                padding: 22px 12px;
+            }
+
+            .main-footer h5 {
+                font-size: 18px;
+            }
+
+        }
+
+
+        /* ==========================================
+           SMALL MOBILE DEVICES
+        ========================================== */
+
+        @@media (max-width: 360px) {
+
+            .navbar-brand {
+                font-size: 17px;
+            }
+
+            .brand-mark {
+                width: 32px;
+                height: 32px;
+                min-width: 32px;
+            }
+
+        }
+
+    </style>
+
 </head>
+
+
 <body class="d-flex flex-column min-vh-100">
-    
-        <!-- Navigation Bar -->
+
+
+    <!-- ==========================================
+         NAVIGATION BAR
+    ========================================== -->
 
     <header>
-        <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+
+        <nav class="navbar navbar-expand-lg main-navbar sticky-top">
+
             <div class="container">
 
-                <a class="navbar-brand fw-bold"
+
+                <!-- BRAND -->
+
+                <a class="navbar-brand fw-bold d-flex align-items-center gap-2"
                    asp-controller="Home"
                    asp-action="Index">
-                    FoodDelivery
+
+                    <span class="brand-mark">
+                        FD
+                    </span>
+
+                    <span>
+                        Food<span class="brand-accent">Delivery</span>
+                    </span>
+
                 </a>
+
+
+                <!-- MOBILE MENU BUTTON -->
 
                 <button class="navbar-toggler"
                         type="button"
@@ -32,69 +377,176 @@
                         aria-label="Toggle navigation">
 
                     <span class="navbar-toggler-icon"></span>
+
                 </button>
 
-                <div class="collapse navbar-collapse"
-                     id="mainNavbar">
 
-                    <ul class="navbar-nav me-auto">
+                <!-- NAVIGATION CONTENT -->
+
+                <div class="collapse navbar-collapse" id="mainNavbar">
+
+
+                    <!-- LEFT NAVIGATION LINKS -->
+
+                    <ul class="navbar-nav ms-lg-4 me-auto">
+
+
+                        <!-- HOME -->
 
                         <li class="nav-item">
+
                             <a class="nav-link"
                                asp-controller="Home"
                                asp-action="Index">
+
                                 Home
+
                             </a>
+
                         </li>
 
+
+                        <!-- MENU -->
+
                         <li class="nav-item">
+
                             <a class="nav-link"
+                               asp-controller="Home"
+                               asp-action="Index"
+                               asp-fragment="food-menu">
+
+                                Menu
+
+                            </a>
+
+                        </li>
+
+
+                        <!-- CART -->
+
+                        <li class="nav-item">
+
+                            <a class="nav-link cart-nav-link d-flex align-items-center gap-2"
                                asp-controller="Cart"
                                asp-action="Index">
-                                My Cart
+
+
+                                <!-- Shopping Cart Icon -->
+
+                                <svg xmlns="http://www.w3.org/2000/svg"
+                                     width="21"
+                                     height="21"
+                                     viewBox="0 0 24 24"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="2"
+                                     stroke-linecap="round"
+                                     stroke-linejoin="round">
+
+                                    <circle cx="9" cy="21" r="1"></circle>
+
+                                    <circle cx="19" cy="21" r="1"></circle>
+
+                                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+
+                                </svg>
+
+
+                                <span>
+                                    My Cart
+                                </span>
+
+
+                                <!-- Cart Count Badge -->
+
+                                <span id="cartCountBadge"
+                                      class="badge rounded-pill bg-danger d-none">
+
+                                    0
+
+                                </span>
+
                             </a>
+
                         </li>
+
+
+                        <!-- DASHBOARD -->
 
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             <li class="nav-item">
+
                                 <a class="nav-link"
                                    asp-controller="Account"
                                    asp-action="Dashboard">
+
                                     Dashboard
+
                                 </a>
+
                             </li>
                         }
 
                     </ul>
 
-                    <div class="d-flex align-items-center gap-3">
+
+                    <!-- ==================================
+                         ACCOUNT ACTIONS
+                    =================================== -->
+
+                    <div class="navbar-account-actions mt-3 mt-lg-0">
+
 
                         @if (User.Identity?.IsAuthenticated == true)
                         {
-                            <span class="text-white small">
+                            <!-- LOGGED-IN USER -->
+
+                            <span class="navbar-welcome">
+
                                 Welcome, @User.Identity.Name
+
                             </span>
+
+
+                            <!-- LOGOUT -->
 
                             <form asp-controller="Account"
                                   asp-action="Logout"
-                                  method="post"
-                                  class="m-0">
+                                  method="post">
 
                                 @Html.AntiForgeryToken()
 
                                 <button type="submit"
-                                        class="btn btn-outline-light btn-sm">
+                                        class="btn btn-outline-dark btn-sm">
+
                                     Logout
+
                                 </button>
+
                             </form>
                         }
                         else
                         {
-                            <a class="btn btn-warning btn-sm"
+                            <!-- REGISTER -->
+
+                            <a class="btn btn-outline-secondary btn-sm"
+                               asp-controller="Account"
+                               asp-action="Register">
+
+                                Register
+
+                            </a>
+
+
+                            <!-- LOGIN -->
+
+                            <a class="btn login-button"
                                asp-controller="Account"
                                asp-action="Login">
+
                                 Login
+
                             </a>
                         }
 
@@ -103,26 +555,129 @@
                 </div>
 
             </div>
+
         </nav>
+
     </header>
 
-    <!-- Page Content -->
+
+    <!-- ==========================================
+         PAGE CONTENT
+    ========================================== -->
+
     <main role="main" class="flex-grow-1">
+
         @RenderBody()
+
     </main>
 
-    <!-- Footer -->
-    <footer class="bg-light border-top py-3 mt-auto">
-        <div class="container text-center text-muted">
-            &copy; @DateTime.Now.Year FoodDelivery.
-            All rights reserved.
+
+    <!-- ==========================================
+         FOOTER
+    ========================================== -->
+
+    <footer class="main-footer mt-auto">
+
+        <div class="container text-center">
+
+
+            <h5 class="fw-bold mb-2">
+
+                Food<span class="brand-accent">Delivery</span>
+
+            </h5>
+
+
+            <p class="small">
+
+                Fresh food. Great taste. Delivered with love.
+
+            </p>
+
+
+            <p class="small mt-2">
+
+                &copy; @DateTime.Now.Year FoodDelivery. All rights reserved.
+
+            </p>
+
         </div>
+
     </footer>
 
 
+    <!-- ==========================================
+         JAVASCRIPT LIBRARIES
+    ========================================== -->
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
+
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
     <script src="~/js/site.js" asp-append-version="true"></script>
+
+
+    <!-- ==========================================
+         CART BADGE COUNT
+    ========================================== -->
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded", async function () {
+
+            const cartCountBadge =
+                document.getElementById("cartCountBadge");
+
+            const cartCountUrl =
+                '@Url.Action("GetCartCount", "Cart")';
+
+            if (cartCountBadge == null) {
+                return;
+            }
+
+            try {
+
+                const response = await fetch(cartCountUrl);
+
+                if (!response.ok) {
+                    return;
+                }
+
+                const data = await response.json();
+
+                const count = Number(data.count);
+
+                if (!Number.isInteger(count) || count < 0) {
+                    return;
+                }
+
+                cartCountBadge.textContent = count;
+
+                cartCountBadge.classList.toggle(
+                    "d-none",
+                    count === 0
+                );
+
+            }
+            catch (error) {
+
+                console.error(
+                    "Unable to load cart count.",
+                    error
+                );
+
+            }
+
+        });
+
+    </script>
+
+
+    <!-- PAGE-SPECIFIC SCRIPTS -->
+
     @await RenderSectionAsync("Scripts", required: false)
+
+
 </body>
+
 </html>

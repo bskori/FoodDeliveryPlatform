@@ -191,6 +191,12 @@ namespace FoodDelivery.MVC.Controllers
 
                 await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, claimsPrincipal, properties);
 
+                // Redirect according to user role 
+                if(string.Equals(loginResponse.Role, "Admin", StringComparison.OrdinalIgnoreCase))
+                {
+                    return RedirectToAction("Index", "Admin");
+                }
+
                 return RedirectToAction("Dashboard", "Account");
             }
             catch(HttpRequestException exception)

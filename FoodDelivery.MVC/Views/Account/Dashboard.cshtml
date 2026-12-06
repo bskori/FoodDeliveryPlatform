@@ -1,60 +1,577 @@
-﻿@{
+﻿
+@{
     ViewData["Title"] = "Customer Dashboard";
 }
 
-<div class="container mt-5">
+<style>
+    /* ==========================================
+       DASHBOARD PAGE
+    ========================================== */
 
-    <h2>Welcome to Food Delivery!</h2>
+    .dashboard-page {
+        background: #fffaf6;
+        min-height: 75vh;
+        padding: clamp(20px, 4vw, 40px) 15px;
+    }
 
-    <h5 class="mt-5">Customer Information</h5>
+    /* ==========================================
+       WELCOME SECTION
+    ========================================== */
 
-    <table class="table table-bordered mt-3">
-        <tbody>
-            <tr>
-                <th>User ID</th>
-                <td>@ViewBag.UserId</td>
-            </tr>
-            <tr>
-                <th>Full Name</th>
-                <td>@ViewBag.FullName</td>
-            </tr>
-            <tr>
-                <th>Email</th>
-                <td>@ViewBag.Email</td>
-            </tr>
-            <tr>
-                <th>Role</th>
-                <td>@ViewBag.Role</td>
-            </tr>
-        </tbody>
-    </table>
+    .dashboard-hero {
+        background: #fff0e3;
+        padding: clamp(22px, 4vw, 35px);
+        border-radius: 16px;
+        margin-bottom: 30px;
+    }
 
-    <p class="text-success">
-    You are logged in successfully.
-    </p>
+    .dashboard-hero h2 {
+        color: #29231f;
+        font-weight: 800;
+        font-size: clamp(1.5rem, 4vw, 2rem);
+        overflow-wrap: anywhere;
+    }
 
-    <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Browse Food</a>
+    .dashboard-hero p {
+        color: #746b64;
+        line-height: 1.6;
+    }
 
-    <form asp-controller="Account" asp-action="Logout" class="mt-3" method="post">
+    .dashboard-brand {
+        color: #e65c1e;
+        font-weight: 800;
+        letter-spacing: 0.5px;
+    }
 
-        @Html.AntiForgeryToken()
+    /* ==========================================
+       DASHBOARD CARDS
+    ========================================== */
 
-        <button type="submit" class="btn btn-danger">Logout</button>
+    .dashboard-card {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05);
+        min-width: 0;
+    }
 
-    </form>
+    .dashboard-card .card-body {
+        padding: clamp(18px, 3vw, 24px);
+    }
+
+    /* ==========================================
+       PROFILE ICONS
+    ========================================== */
+
+    .profile-icon {
+        width: 55px;
+        height: 55px;
+        min-width: 55px;
+        border-radius: 14px;
+        background: #fff0e3;
+        color: #e65c1e;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 25px;
+    }
+
+    /* ==========================================
+       CUSTOMER INFORMATION
+    ========================================== */
+
+    .info-label {
+        color: #888;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+
+    .info-value {
+        color: #29231f;
+        font-size: 16px;
+        font-weight: 650;
+        overflow-wrap: anywhere;
+    }
+
+    .info-box {
+        background: #faf9f7;
+        border-radius: 10px;
+        padding: 15px;
+        height: 100%;
+        min-width: 0;
+    }
+
+    /* ==========================================
+       BUTTONS
+    ========================================== */
+
+    .dashboard-primary-button {
+        background: #e65c1e;
+        border: 1px solid #e65c1e;
+        color: white;
+        padding: 11px 22px;
+        border-radius: 9px;
+        font-weight: 650;
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .dashboard-primary-button:hover {
+        background: #c94a13;
+        border-color: #c94a13;
+        color: white;
+    }
+
+    .dashboard-logout-button {
+        border-radius: 9px;
+        padding: 11px 22px;
+        font-weight: 600;
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* ==========================================
+       DEVELOPER / SESSION CARD
+    ========================================== */
+
+    .developer-card {
+        background: #ffffff;
+        border: 1px dashed #d9d2cc;
+        border-radius: 12px;
+        min-width: 0;
+    }
+
+    .developer-card p {
+        line-height: 1.5;
+    }
+
+    /* ==========================================
+       FOOTER
+    ========================================== */
+
+    .dashboard-footer {
+        color: #999;
+        font-size: 13px;
+        padding-bottom: 10px;
+    }
+
+    /* ==========================================
+       TABLET RESPONSIVENESS
+    ========================================== */
+
+    @@media (max-width: 991.98px) {
+
+        .dashboard-hero {
+            margin-bottom: 24px;
+        }
+
+        .dashboard-card {
+            height: auto !important;
+        }
+
+    }
+
+    /* ==========================================
+       MOBILE RESPONSIVENESS
+    ========================================== */
+
+    @@media (max-width: 767.98px) {
+
+        .dashboard-page {
+            padding: 25px 12px;
+        }
+
+        .dashboard-hero {
+            padding: 24px 20px;
+            border-radius: 13px;
+            margin-bottom: 22px;
+        }
+
+        .dashboard-hero .row {
+            text-align: center;
+        }
+
+        .dashboard-hero .profile-icon {
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .dashboard-hero h2 {
+            font-size: 1.65rem;
+        }
+
+        .dashboard-hero p {
+            font-size: 14px;
+        }
+
+        .dashboard-card .card-body {
+            padding: 20px;
+        }
+
+        .info-box {
+            padding: 13px;
+        }
+
+        .info-value {
+            font-size: 15px;
+        }
+
+        .developer-card .card-body {
+            padding: 20px;
+        }
+
+        .developer-card form {
+            width: 100%;
+        }
+
+        .developer-card form button {
+            width: 100%;
+        }
+
+    }
+
+    /* ==========================================
+       SMALL MOBILE RESPONSIVENESS
+    ========================================== */
+
+    @@media (max-width: 575.98px) {
+
+        .dashboard-page {
+            padding: 18px 10px;
+        }
+
+        .dashboard-hero {
+            padding: 22px 16px;
+        }
+
+        .dashboard-hero h2 {
+            font-size: 1.45rem;
+        }
+
+        .dashboard-hero .profile-icon {
+            width: 48px;
+            height: 48px;
+            min-width: 48px;
+            font-size: 22px;
+        }
+
+        .dashboard-card .card-body {
+            padding: 17px;
+        }
+
+        .profile-icon {
+            width: 45px;
+            height: 45px;
+            min-width: 45px;
+            font-size: 21px;
+        }
+
+        .info-box {
+            padding: 12px;
+        }
+
+        .info-label {
+            font-size: 11px;
+        }
+
+        .info-value {
+            font-size: 14px;
+        }
+
+        .dashboard-primary-button,
+        .dashboard-logout-button {
+            width: 100%;
+            padding: 11px 12px;
+        }
+
+        .dashboard-footer {
+            font-size: 12px;
+        }
+
+    }
+
+</style>
+
+<div class="dashboard-page">
+
+    <div class="container">
+
+        <!-- Welcome Section -->
+        <div class="dashboard-hero">
+
+            <div class="row align-items-center">
+
+                <div class="col-12 col-md-8">
+
+                    <span class="dashboard-brand text-uppercase">
+                        FoodDelivery
+                    </span>
+
+                    <h2 class="mt-2 mb-2">
+                        Welcome back, @ViewBag.FullName!
+                    </h2>
+
+                    <p class="mt-2 mb-0">
+                        We're happy to have you here.
+                        Explore our menu and enjoy delicious food.
+                    </p>
+
+                </div>
+
+                <div class="col-12 col-md-4 text-center text-md-end mt-4 mt-md-0">
+
+                    <div class="profile-icon mx-auto ms-md-auto">
+                        <i class="bi bi-person-circle"></i>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Dashboard Content -->
+        <div class="row g-4">
+
+            <!-- Customer Information -->
+            <div class="col-12 col-lg-8">
+
+                <div class="card dashboard-card h-100">
+
+                    <div class="card-body">
+
+                        <div class="d-flex align-items-center gap-3 mb-4">
+
+                            <div class="profile-icon">
+                                <i class="bi bi-person"></i>
+                            </div>
+
+                            <div class="min-width-0">
+
+                                <h5 class="fw-bold mb-1">
+                                    Customer Information
+                                </h5>
+
+                                <p class="text-muted small mb-0">
+                                    Your account details
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                        <div class="row g-3">
+
+                            <!-- User ID -->
+                            <div class="col-12 col-sm-6">
+
+                                <div class="info-box">
+
+                                    <div class="info-label">
+                                        USER ID
+                                    </div>
+
+                                    <div class="info-value">
+                                        @ViewBag.UserId
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <!-- Full Name -->
+                            <div class="col-12 col-sm-6">
+
+                                <div class="info-box">
+
+                                    <div class="info-label">
+                                        FULL NAME
+                                    </div>
+
+                                    <div class="info-value">
+                                        @ViewBag.FullName
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <!-- Email -->
+                            <div class="col-12 col-sm-6">
+
+                                <div class="info-box">
+
+                                    <div class="info-label">
+                                        EMAIL ADDRESS
+                                    </div>
+
+                                    <div class="info-value">
+                                        @ViewBag.Email
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <!-- Role -->
+                            <div class="col-12 col-sm-6">
+
+                                <div class="info-box">
+
+                                    <div class="info-label">
+                                        ACCOUNT ROLE
+                                    </div>
+
+                                    <div class="info-value">
+                                        <span class="badge bg-success">
+                                            @ViewBag.Role
+                                        </span>
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="alert alert-success mt-4 mb-0">
+
+                            <i class="bi bi-check-circle-fill me-2"></i>
+
+                            You are logged in successfully!
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="col-12 col-lg-4">
+
+                <div class="card dashboard-card h-100">
+
+                    <div class="card-body">
+
+                        <h5 class="fw-bold mb-4">
+                            Quick Actions
+                        </h5>
+
+                        <!-- Browse Food -->
+                        <div class="mb-3">
+
+                            <a asp-controller="Home"
+                               asp-action="Index"
+                               class="btn dashboard-primary-button w-100">
+
+                                <i class="bi bi-egg-fried me-2"></i>
+                                Browse Food
+
+                            </a>
+
+                        </div>
+
+                        <!-- My Cart -->
+                        <div class="mb-3">
+
+                            <a asp-controller="Cart"
+                               asp-action="Index"
+                               class="btn btn-outline-secondary w-100 dashboard-logout-button">
+
+                                <i class="bi bi-cart3 me-2"></i>
+                                My Cart
+
+                            </a>
+
+                        </div>
+
+                        <hr class="my-4" />
+
+                        <!-- Logout -->
+                        <form asp-controller="Account"
+                              asp-action="Logout"
+                              method="post">
+
+                            @Html.AntiForgeryToken()
+
+                            <button type="submit"
+                                    class="btn btn-outline-danger w-100 dashboard-logout-button">
+
+                                <i class="bi bi-box-arrow-right me-2"></i>
+                                Logout
+
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Developer / Session Testing -->
+        <div class="card developer-card mt-4">
+
+            <div class="card-body p-4">
+
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+
+                    <div class="flex-grow-1">
+
+                        <h6 class="fw-bold mb-1">
+
+                            <i class="bi bi-shield-lock me-2"></i>
+
+                            Session & Token Testing
+
+                        </h6>
+
+                        <p class="text-muted small mb-0">
+
+                            Test automatic JWT access token refresh functionality.
+
+                        </p>
+
+                    </div>
+
+                    <form asp-controller="Account"
+                          asp-action="TestTokenRefresh"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <button type="submit"
+                                class="btn btn-outline-warning dashboard-logout-button">
+
+                            <i class="bi bi-arrow-repeat me-2"></i>
+                            Test Token Refresh
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Footer -->
+        <div class="text-center dashboard-footer mt-4">
+
+            &copy; @DateTime.Now.Year FoodDelivery. All rights reserved.
+
+        </div>
+
+    </div>
 
 </div>
-
-                
-<form asp-controller="Account"
-      asp-action="TestTokenRefresh"
-      method="post"
-      class="mt-3">
-
-    @Html.AntiForgeryToken()
-
-    <button type="submit"
-            class="btn btn-warning">
-        Test Automatic Token Refresh
-    </button>
-</form>

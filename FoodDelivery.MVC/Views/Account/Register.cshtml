@@ -1,59 +1,402 @@
-﻿@model RegisterViewModel;
+﻿
+@model RegisterViewModel
 
 @{
-    ViewData["Title"] = "Register";
+    ViewData["Title"] = "Create Account";
 }
 
-<div class="container mt-5">
+<style>
+    /* ==========================================
+       REGISTER PAGE
+    ========================================== */
 
-    <div class="row justify-content-center">
+    .register-page {
+        background: #fffaf6;
+        min-height: 75vh;
+        padding: clamp(30px, 6vw, 55px) 12px;
+        display: flex;
+        align-items: center;
+    }
 
-        <div class="col-md-6">
-            
-            <div class="card shadow">
-                <div class="card-header text-center">
-                    <h3>Create Account</h3>
-                </div>
+    /* ==========================================
+       REGISTER CARD
+    ========================================== */
 
-                <div class="card-body">
-                    
-                    <form asp-controller="Account" asp-action="Register" method="post">
+    .register-card {
+        width: 100%;
+        max-width: 550px;
+        margin: 0 auto;
+        border: none;
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.07);
+    }
 
-                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+    /* ==========================================
+       REGISTER HEADER
+    ========================================== */
 
-                        <div class="mb-3">
-                            <label asp-for="FullName" class="form-label"></label>
-                            <input asp-for="FullName" class="form-control" placeholder="Enter your full name" />
-                            <span asp-validation-for="FullName" class="text-danger"></span>
+    .register-banner {
+        background: #fff0e3;
+        padding: clamp(24px, 5vw, 35px) 20px;
+        text-align: center;
+    }
+
+    .register-brand {
+        color: #e65c1e;
+        font-size: clamp(21px, 4vw, 25px);
+        font-weight: 800;
+    }
+
+    .register-title {
+        color: #29231f;
+        font-weight: 750;
+        font-size: clamp(22px, 4vw, 28px);
+    }
+
+    .register-subtitle {
+        color: #777;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    /* ==========================================
+       REGISTER FORM
+    ========================================== */
+
+    .register-form {
+        padding: clamp(20px, 5vw, 35px);
+    }
+
+    .register-form .form-label {
+        color: #39312c;
+        font-weight: 600;
+        font-size: 14px;
+        margin-bottom: 8px;
+    }
+
+    .register-form .form-control {
+        width: 100%;
+        min-height: 48px;
+        padding: 12px 14px;
+        border: 1px solid #e5e0dc;
+        border-radius: 9px;
+        font-size: 15px;
+    }
+
+    .register-form .form-control:focus {
+        border-color: #e65c1e;
+        box-shadow: 0 0 0 0.2rem rgba(230, 92, 30, 0.12);
+    }
+
+    /* ==========================================
+       REGISTER BUTTON
+    ========================================== */
+
+    .register-button {
+        background: #e65c1e;
+        border: 1px solid #e65c1e;
+        color: white;
+        min-height: 48px;
+        padding: 12px;
+        border-radius: 9px;
+        font-weight: 700;
+        font-size: 16px;
+        transition: background 0.2s ease;
+    }
+
+    .register-button:hover {
+        background: #c94a13;
+        border-color: #c94a13;
+        color: white;
+    }
+
+    /* ==========================================
+       LOGIN LINK
+    ========================================== */
+
+    .register-login {
+        font-size: 14px;
+        line-height: 1.8;
+    }
+
+    .register-login a {
+        color: #e65c1e;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .register-login a:hover {
+        text-decoration: underline;
+    }
+
+    /* ==========================================
+       VALIDATION MESSAGES
+    ========================================== */
+
+    .register-form .text-danger {
+        font-size: 13px;
+        overflow-wrap: anywhere;
+    }
+
+    .validation-summary-errors {
+        color: #dc3545;
+    }
+
+    .validation-summary-errors ul {
+        margin-bottom: 0;
+        padding-left: 20px;
+    }
+
+    /* ==========================================
+       FOOTER
+    ========================================== */
+
+    .register-footer {
+        color: #999;
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    /* ==========================================
+       TABLET
+    ========================================== */
+
+    @@media (max-width: 767.98px) {
+
+        .register-page {
+            min-height: 70vh;
+            padding: 35px 15px;
+        }
+
+        .register-card {
+            max-width: 500px;
+            border-radius: 15px;
+        }
+
+        .register-banner {
+            padding: 28px 18px;
+        }
+
+        .register-form {
+            padding: 25px;
+        }
+
+    }
+
+    /* ==========================================
+       SMALL MOBILE
+    ========================================== */
+
+    @@media (max-width: 575.98px) {
+
+        .register-page {
+            padding: 25px 12px;
+        }
+
+        .register-card {
+            border-radius: 13px;
+        }
+
+        .register-banner {
+            padding: 25px 16px;
+        }
+
+        .register-title {
+            font-size: 23px;
+        }
+
+        .register-subtitle {
+            font-size: 13px;
+        }
+
+        .register-form {
+            padding: 20px 17px;
+        }
+
+        .register-form .form-control {
+            min-height: 46px;
+            font-size: 14px;
+        }
+
+        .register-button {
+            min-height: 47px;
+            font-size: 15px;
+        }
+
+        .register-login {
+            font-size: 13px;
+        }
+
+        .register-footer {
+            font-size: 12px;
+        }
+
+    }
+
+</style>
+
+
+<div class="register-page">
+
+    <div class="container">
+
+        <div class="row justify-content-center">
+
+            <div class="col-12 col-sm-10 col-md-8 col-lg-7">
+
+                <div class="card register-card">
+
+                    <!-- Register Header -->
+                    <div class="register-banner">
+
+                        <div class="register-brand mb-2">
+                            FoodDelivery
                         </div>
-                        
-                        <div class="mb-3">
-                            <label asp-for="EmailAddress" class="form-label"></label>
-                            <input asp-for="EmailAddress" class="form-control" placeholder="Enter your email" />
-                            <span asp-validation-for="EmailAddress" class="text-danger"></span>
-                        </div>
 
-                        <div class="mb-3">
-                            <label asp-for="Password" class="form-label"></label>
-                            <input asp-for="Password" class="form-control" placeholder="Enter Password" />
-                            <span asp-validation-for="Password" class="text-danger"></span>
-                        </div>
+                        <h3 class="register-title mb-2">
+                            Create Your Account
+                        </h3>
 
-                        <div class="mb-3">
-                            <label asp-for="ConfirmPassword" class="form-label"></label>
-                            <input asp-for="ConfirmPassword" class="form-control" placeholder="Confirm Password"/>
-                            <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
-                        </div>
+                        <p class="register-subtitle mb-0">
+                            Join us and enjoy delicious food delivered to your doorstep.
+                        </p>
 
-                        <button type="submit" class="btn btn-primary w-100">Register</button>
-                    </form>        
-                    
-                    <div class="text-center mt-3">
-                        Already have an account?
-                        <a asp-controller="Account" asp-action="Login">Login here</a>
                     </div>
+
+
+                    <!-- Register Form -->
+                    <div class="register-form">
+
+                        <form asp-controller="Account"
+                              asp-action="Register"
+                              method="post">
+
+                            @Html.AntiForgeryToken()
+
+                            <!-- Validation Summary -->
+                            <div asp-validation-summary="ModelOnly"
+                                 class="text-danger mb-3">
+                            </div>
+
+
+                            <!-- Full Name -->
+                            <div class="mb-3">
+
+                                <label asp-for="FullName"
+                                       class="form-label">
+                                </label>
+
+                                <input asp-for="FullName"
+                                       class="form-control"
+                                       placeholder="Enter your full name"
+                                       autocomplete="name" />
+
+                                <span asp-validation-for="FullName"
+                                      class="text-danger">
+                                </span>
+
+                            </div>
+
+
+                            <!-- Email -->
+                            <div class="mb-3">
+
+                                <label asp-for="EmailAddress"
+                                       class="form-label">
+                                </label>
+
+                                <input asp-for="EmailAddress"
+                                       type="email"
+                                       class="form-control"
+                                       placeholder="Enter your email address"
+                                       autocomplete="email" />
+
+                                <span asp-validation-for="EmailAddress"
+                                      class="text-danger">
+                                </span>
+
+                            </div>
+
+
+                            <!-- Password -->
+                            <div class="mb-3">
+
+                                <label asp-for="Password"
+                                       class="form-label">
+                                </label>
+
+                                <input asp-for="Password"
+                                       type="password"
+                                       class="form-control"
+                                       placeholder="Create a password"
+                                       autocomplete="new-password" />
+
+                                <span asp-validation-for="Password"
+                                      class="text-danger">
+                                </span>
+
+                            </div>
+
+
+                            <!-- Confirm Password -->
+                            <div class="mb-4">
+
+                                <label asp-for="ConfirmPassword"
+                                       class="form-label">
+                                </label>
+
+                                <input asp-for="ConfirmPassword"
+                                       type="password"
+                                       class="form-control"
+                                       placeholder="Confirm your password"
+                                       autocomplete="new-password" />
+
+                                <span asp-validation-for="ConfirmPassword"
+                                      class="text-danger">
+                                </span>
+
+                            </div>
+
+
+                            <!-- Register Button -->
+                            <button type="submit"
+                                    class="btn register-button w-100">
+
+                                Create Account
+
+                            </button>
+
+                        </form>
+
+
+                        <!-- Login Link -->
+                        <div class="register-login text-center mt-4">
+
+                            <span class="text-muted">
+                                Already have an account?
+                            </span>
+
+                            <a asp-controller="Account"
+                               asp-action="Login">
+                                Login here
+                            </a>
+
+                        </div>
+
+                    </div>
+
                 </div>
-            </div>        
+
+
+                <!-- Footer -->
+                <div class="text-center register-footer mt-3">
+
+                    &copy; @DateTime.Now.Year FoodDelivery. All rights reserved.
+
+                </div>
+
+            </div>
 
         </div>
 
@@ -61,6 +404,9 @@
 
 </div>
 
-@section Scripts{
-    <partial name= "_ValidationScriptsPartial" />
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
 }

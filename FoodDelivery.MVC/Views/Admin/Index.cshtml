@@ -1,0 +1,278 @@
+﻿
+@{
+    ViewData["Title"] = "Admin Dashboard";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<style>
+    /* ==========================================
+       ADMIN PAGE
+    ========================================== */
+
+    .admin-page {
+        background: #fffaf6;
+        min-height: 75vh;
+        padding: clamp(25px, 5vw, 45px) 12px;
+    }
+
+    /* ==========================================
+       ADMIN HEADER
+    ========================================== */
+
+    .admin-header {
+        background: #fff0e3;
+        border-radius: 16px;
+        padding: clamp(22px, 5vw, 35px);
+        margin-bottom: clamp(25px, 5vw, 35px);
+    }
+
+    .admin-brand {
+        color: #e65c1e;
+        font-weight: 800;
+        font-size: clamp(12px, 2vw, 14px);
+        letter-spacing: 0.5px;
+    }
+
+    .admin-header h2 {
+        color: #29231f;
+        font-weight: 800;
+        font-size: clamp(23px, 4vw, 32px);
+    }
+
+    .admin-header p {
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    /* ==========================================
+       ADMIN CARD
+    ========================================== */
+
+    .admin-card {
+        width: 100%;
+        height: 100%;
+        border: none;
+        border-radius: 16px;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .admin-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.10);
+    }
+
+    .admin-card .card-body {
+        padding: clamp(22px, 5vw, 40px);
+    }
+
+    .admin-icon {
+        width: 65px;
+        height: 65px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #fff0e3;
+        color: #e65c1e;
+        border-radius: 14px;
+        font-size: 30px;
+        margin-bottom: 20px;
+    }
+
+    .admin-card h5 {
+        font-weight: 750;
+        color: #29231f;
+        font-size: 19px;
+    }
+
+    .admin-card p {
+        color: #777;
+        font-size: 14px;
+        line-height: 1.7;
+    }
+
+    /* ==========================================
+       ADMIN BUTTON
+    ========================================== */
+
+    .admin-button {
+        background: #e65c1e;
+        color: white;
+        border: 1px solid #e65c1e;
+        border-radius: 8px;
+        font-weight: 600;
+        min-height: 46px;
+        padding: 11px 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background 0.2s ease;
+    }
+
+    .admin-button:hover {
+        background: #c94a13;
+        border-color: #c94a13;
+        color: white;
+    }
+
+    /* ==========================================
+       FOOTER
+    ========================================== */
+
+    .admin-footer {
+        color: #999;
+        font-size: 13px;
+    }
+
+    /* ==========================================
+       TABLET
+    ========================================== */
+
+    @@media (max-width: 767.98px) {
+
+        .admin-page {
+            min-height: 70vh;
+        }
+
+        .admin-header {
+            border-radius: 14px;
+        }
+
+        .admin-card:hover {
+            transform: none;
+        }
+
+    }
+
+    /* ==========================================
+       SMALL MOBILE
+    ========================================== */
+
+    @@media (max-width: 575.98px) {
+
+        .admin-page {
+            padding: 22px 12px;
+        }
+
+        .admin-header {
+            padding: 22px 18px;
+            border-radius: 12px;
+            margin-bottom: 22px;
+        }
+
+        .admin-header h2 {
+            font-size: 24px;
+        }
+
+        .admin-header p {
+            font-size: 13px;
+        }
+
+        .admin-card {
+            border-radius: 13px;
+        }
+
+        .admin-card .card-body {
+            padding: 24px 20px;
+        }
+
+        .admin-icon {
+            width: 58px;
+            height: 58px;
+            font-size: 26px;
+            margin-bottom: 17px;
+        }
+
+        .admin-card h5 {
+            font-size: 18px;
+        }
+
+        .admin-card p {
+            font-size: 13px;
+        }
+
+        .admin-button {
+            min-height: 46px;
+            font-size: 14px;
+        }
+
+        .admin-footer {
+            font-size: 12px;
+        }
+
+    }
+
+</style>
+
+
+<div class="admin-page">
+
+    <div class="container">
+
+        <!-- Dashboard Header -->
+        <div class="admin-header">
+
+            <span class="admin-brand text-uppercase">
+                FoodDelivery Administration
+            </span>
+
+            <h2 class="mt-2">
+                Admin Dashboard
+            </h2>
+
+            <p class="text-muted mb-0">
+                Manage customer orders and delivery operations.
+            </p>
+
+        </div>
+
+
+        <!-- Dashboard Cards -->
+        <div class="row justify-content-center g-4">
+
+            <div class="col-12 col-sm-10 col-md-8 col-lg-6">
+
+                <div class="card admin-card">
+
+                    <div class="card-body">
+
+                        <div class="admin-icon">
+
+                            <i class="bi bi-receipt"></i>
+
+                        </div>
+
+                        <h5>Manage Orders</h5>
+
+                        <p>
+                            View customer orders, check payment details
+                            and update order preparation and delivery status.
+                        </p>
+
+                        <a asp-controller="Admin"
+                           asp-action="Orders"
+                           class="btn admin-button w-100">
+
+                            View Orders
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Footer -->
+        <div class="text-center admin-footer mt-5">
+
+            FoodDelivery Admin Panel &copy; @DateTime.Now.Year
+
+        </div>
+
+    </div>
+
+</div>

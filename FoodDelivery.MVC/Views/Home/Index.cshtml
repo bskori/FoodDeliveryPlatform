@@ -1,65 +1,1163 @@
-﻿@model List<FoodDelivery.Models.DTOs.ItemDto>
+﻿
+@using FoodDelivery.Models.DTOs
+@model List<FoodDelivery.Models.DTOs.ItemDto>
 
 @{
     ViewData["Title"] = "Food Menu";
+
+    List<CategoryDto> categories =
+        ViewBag.Categories as List<CategoryDto> ?? new List<CategoryDto>();
 }
 
-<div class="container mt-4">
+<style>
+    /* ==========================================
+       HERO SECTION
+    ========================================== */
 
-    <div class="mb-4">Our Food Menu</div>
-
-    @if(ViewBag.ErrorMessage != null)
-    {
-        <div class="alert alert-danger">@ViewBag.Errormessage</div>
+    .menu-hero {
+        background: #fff4e8;
+        padding: 45px 35px;
+        border-radius: 16px;
+        margin-bottom: 35px;
     }
 
-    @if(Model != null && Model.Count > 0)
+    .menu-hero h1 {
+        font-size: clamp(1.8rem, 5vw, 3rem);
+        font-weight: 750;
+        color: #28221f;
+        line-height: 1.2;
+    }
+
+    .menu-hero p {
+        color: #746b64;
+        font-size: 17px;
+    }
+
+
+    /* ==========================================
+       FOOD CARDS
+    ========================================== */
+
+    .food-card {
+        border: none;
+        border-radius: 14px;
+        overflow: hidden;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .food-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.12) !important;
+    }
+
+    .food-image {
+        width: 100%;
+        height: clamp(180px, 25vw, 220px);
+        object-fit: cover;
+    }
+
+    .food-name {
+        font-weight: 700;
+        color: #29231f;
+    }
+
+    .food-price {
+        color: #e65c1e;
+        font-size: 21px;
+        font-weight: 750;
+    }
+
+    .food-description {
+        color: #777;
+        min-height: 45px;
+    }
+
+
+    /* ==========================================
+       SEARCH AND CATEGORY FILTERS
+    ========================================== */
+
+    .search-box {
+        width: 100%;
+        max-width: 440px;
+        border-radius: 25px;
+        padding: 12px 18px;
+    }
+
+    .category-filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .category-filter {
+        border-radius: 25px;
+        padding: 9px 20px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+
+    /* ==========================================
+       QUANTITY CONTROLS
+    ========================================== */
+
+    .quantity-control {
+        max-width: 155px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .quantity-control button {
+        width: 42px;
+        min-width: 42px;
+        height: 42px;
+        font-size: 20px;
+        font-weight: bold;
+    }
+
+    .quantity-value {
+        min-width: 30px;
+        text-align: center;
+        font-size: 18px;
+        font-weight: 600;
+    }
+
+
+    /* ==========================================
+       ADD TO CART BUTTON
+    ========================================== */
+
+    .add-cart-button {
+        background-color: #e65c1e;
+        border-color: #e65c1e;
+        color: white;
+        border-radius: 8px;
+        min-height: 44px;
+    }
+
+    .add-cart-button:hover {
+        background-color: #c94a13;
+        border-color: #c94a13;
+        color: white;
+    }
+
+
+    /* ==========================================
+       CART ERROR MESSAGE
+    ========================================== */
+
+    .cart-action-error {
+        position: fixed;
+        top: 90px;
+        right: 20px;
+        z-index: 1080;
+        width: min(380px, calc(100vw - 40px));
+    }
+
+
+    /* ==========================================
+       TABLET RESPONSIVENESS
+    ========================================== */
+
+    @@media (max-width: 991.98px) {
+
+        .menu-hero {
+            padding: 35px 25px;
+        }
+
+        .food-card:hover {
+            transform: none;
+        }
+
+        .food-description {
+            min-height: auto;
+        }
+
+    }
+
+
+    /* ==========================================
+       MOBILE RESPONSIVENESS
+    ========================================== */
+
+    @@media (max-width: 767.98px) {
+
+        .menu-hero {
+            padding: 28px 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        .menu-hero h1 {
+            font-size: 2rem;
+        }
+
+        .menu-hero p {
+            font-size: 15px;
+        }
+
+        .food-image {
+            height: 210px;
+        }
+
+        .food-name {
+            font-size: 17px;
+        }
+
+        .food-description {
+            min-height: auto;
+            font-size: 14px;
+        }
+
+        .food-price {
+            font-size: 20px;
+        }
+
+        /* Horizontal category scrolling */
+
+        .category-filters {
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding-bottom: 10px;
+            scrollbar-width: thin;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .category-filter {
+            flex: 0 0 auto;
+        }
+
+        .cart-action-error {
+            top: 75px;
+            right: 12px;
+            left: 12px;
+            width: auto;
+        }
+
+    }
+
+
+    /* ==========================================
+       SMALL MOBILE RESPONSIVENESS
+    ========================================== */
+
+    @@media (max-width: 575.98px) {
+
+        .container.py-4 {
+            padding-top: 20px !important;
+            padding-bottom: 25px !important;
+        }
+
+        .menu-hero {
+            padding: 25px 18px;
+        }
+
+        .menu-hero h1 {
+            font-size: 1.75rem;
+        }
+
+        .menu-hero p {
+            font-size: 14px;
+        }
+
+        .food-image {
+            height: 190px;
+        }
+
+        .food-card .card-body {
+            padding: 16px;
+        }
+
+        .search-box {
+            max-width: 100%;
+            font-size: 14px;
+        }
+
+        .category-filter {
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+
+        .add-cart-button {
+            min-height: 46px;
+            font-size: 15px;
+        }
+
+        .quantity-control button {
+            width: 44px;
+            height: 44px;
+        }
+
+        .quantity-value {
+            font-size: 17px;
+        }
+
+    }
+
+</style>
+
+
+<div class="container py-4">
+
+    <!-- Permanent Anti-Forgery Token -->
+    <form id="antiForgeryTokenForm" class="d-none">
+        @Html.AntiForgeryToken()
+    </form>
+
+
+    <!-- Hero Section -->
+    <div class="menu-hero">
+
+        <div class="row align-items-center">
+
+            <div class="col-12 col-md-9">
+
+                <span class="text-uppercase text-secondary fw-semibold">
+                    Freshly prepared for you
+                </span>
+
+                <h1 class="mt-2">
+                    Delicious food, delivered with love.
+                </h1>
+
+                <p class="mt-3 mb-0">
+                    Explore our menu and discover your next favourite meal.
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- AJAX Error Message -->
+    <div id="cartActionError"
+         class="alert alert-danger alert-dismissible fade show cart-action-error d-none"
+         role="alert">
+
+        <span id="cartActionErrorText"></span>
+
+        <button type="button"
+                class="btn-close"
+                data-bs-dismiss="alert"
+                aria-label="Close">
+        </button>
+
+    </div>
+
+
+    <!-- Existing Error Messages -->
+    @if (TempData["CartError"] != null)
     {
-        <div class="row">
+        <div class="alert alert-danger alert-dismissible fade show"
+             role="alert">
 
-            @foreach(var item in Model)
+            <strong>Oops!</strong>
+            @TempData["CartError"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Close">
+            </button>
+
+        </div>
+    }
+
+    @if (ViewBag.ErrorMessage != null)
+    {
+        <div class="alert alert-danger">
+            @ViewBag.ErrorMessage
+        </div>
+    }
+
+
+    <!-- Food Menu Section -->
+    <div id="food-menu">
+
+        <!-- Menu Heading -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+
+            <div>
+
+                <h2 class="fw-bold mb-1">
+                    Our Food Menu
+                </h2>
+
+                <p class="text-muted mb-0">
+                    Explore our delicious selection
+                </p>
+
+            </div>
+
+            @if (Model != null)
             {
-                <div class="col-md-4 mb-4">
+                <span class="badge bg-warning text-dark fs-6">
+                    @Model.Count Items
+                </span>
+            }
 
-                    <div class="card h-100 shadow-sm">
+        </div>
 
-                        <div class="card-body">
 
-                            <h5 class="card-title">
-                                @item.Name
-                            </h5>
+        @if (Model != null && Model.Count > 0)
+        {
 
-                            <p class="card-text">
-                                @item.Description
-                            </p>
+            <!-- Search Box -->
+            <div class="mb-4">
 
-                            <h6>
-                                ₹@item.Price.ToString("0.00")
-                            </h6>
+                <input type="text"
+                       id="foodSearch"
+                       class="form-control search-box"
+                       placeholder="Search food items..."
+                       aria-label="Search food items" />
 
-                            <p>
-                                @if (item.IsAvailable)
-                                {
-                                    <span class="text-success"> Available </span>
-                                }
-                                else
-                                {
-                                    <span class="text-danger">Not Available</span>
-                                }
-                            </p>
+            </div>
+
+
+            <!-- Category Filters -->
+            <div class="category-filters mb-4">
+
+                <button type="button"
+                        class="btn btn-warning category-filter"
+                        data-category-id="all">
+
+                    All
+
+                </button>
+
+                @foreach (CategoryDto category in categories)
+                {
+                    <button type="button"
+                            class="btn btn-outline-secondary category-filter"
+                            data-category-id="@category.CategoryId">
+
+                        @category.Name
+
+                    </button>
+                }
+
+            </div>
+
+
+            <!-- Food Cards -->
+            <div class="row g-3 g-md-4" id="foodList">
+
+                @foreach (var item in Model)
+                {
+                    <div class="col-12 col-sm-6 col-lg-4 food-menu-item"
+                         data-category-id="@item.CategoryId">
+
+                        <div class="card food-card h-100 shadow-sm">
+
+
+                            <!-- Food Image -->
+                            @if (!string.IsNullOrWhiteSpace(item.ImageUrl))
+                            {
+                                <img src="@item.ImageUrl"
+                                     class="food-image"
+                                     alt="@item.Name"
+                                     loading="lazy" />
+                            }
+                            else
+                            {
+                                <div class="food-image d-flex align-items-center justify-content-center bg-light text-muted">
+                                    Image coming soon
+                                </div>
+                            }
+
+
+                            <div class="card-body d-flex flex-column">
+
+                                <!-- Food Name and Availability -->
+                                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+
+                                    <h5 class="food-name mb-0">
+                                        @item.Name
+                                    </h5>
+
+                                    @if (item.IsAvailable)
+                                    {
+                                        <span class="badge bg-success">
+                                            Available
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">
+                                            Unavailable
+                                        </span>
+                                    }
+
+                                </div>
+
+
+                                <!-- Food Description -->
+                                <p class="food-description mt-2">
+                                    @item.Description
+                                </p>
+
+
+                                <div class="mt-auto">
+
+                                    <!-- Food Price -->
+                                    <div class="food-price mb-3">
+                                        ₹@item.Price.ToString("N2")
+                                    </div>
+
+
+                                    @if (item.IsAvailable)
+                                    {
+                                        <!-- Database-backed Cart Control -->
+                                        <div class="cart-control"
+                                             data-item-id="@item.ItemId"
+                                             data-add-url="@Url.Action("AddItem", "Cart")"
+                                             data-update-url="@Url.Action("UpdateItem", "Cart")">
+
+                                            <button type="button"
+                                                    class="btn add-cart-button w-100 fw-semibold">
+
+                                                Add to Cart
+
+                                            </button>
+
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <button class="btn btn-secondary w-100"
+                                                disabled>
+
+                                            Currently Unavailable
+
+                                        </button>
+                                    }
+
+                                </div>
+
+                            </div>
 
                         </div>
 
                     </div>
+                }
 
-                </div>
-            }
+            </div>
 
-        </div>
-    }
-    else if(ViewBag.ErrorMessage == null)
-    {
-        <div class="alert alert-info"> No food items available. </div>
-    }
+
+            <!-- No Search Results -->
+            <div id="noFoodResults"
+                 class="alert alert-info mt-4 d-none">
+
+                No matching food items found.
+
+            </div>
+
+        }
+        else if (ViewBag.ErrorMessage == null)
+        {
+            <div class="alert alert-info">
+                No food items available.
+            </div>
+        }
+
+    </div>
 
 </div>
+
+
+@section Scripts {
+
+    <script>
+
+        // ==========================================
+        // 1. ANTI-FORGERY TOKEN
+        // ==========================================
+
+        const antiForgeryToken = document.querySelector(
+            '#antiForgeryTokenForm input[name="__RequestVerificationToken"]'
+        )?.value;
+
+
+        function createCartFormData(itemId, quantity) {
+
+            if (!antiForgeryToken) {
+
+                throw new Error(
+                    "Security token missing. Please refresh the page."
+                );
+
+            }
+
+            const formData = new FormData();
+
+            formData.append(
+                "__RequestVerificationToken",
+                antiForgeryToken
+            );
+
+            formData.append("itemId", itemId);
+
+            formData.append("quantity", quantity);
+
+            return formData;
+
+        }
+
+
+        // ==========================================
+        // 2. READ CART RESPONSE
+        // ==========================================
+
+        function getCartItems(cart) {
+
+            return cart?.items || cart?.Items || [];
+
+        }
+
+        function getItemId(item) {
+
+            return Number(item.itemId ?? item.ItemId);
+
+        }
+
+        function getItemQuantity(item) {
+
+            return Number(item.quantity ?? item.Quantity);
+
+        }
+
+
+        // ==========================================
+        // 3. UPDATE NAVIGATION CART BADGE
+        // ==========================================
+
+        function updateCartBadge(cart) {
+
+            const items = getCartItems(cart);
+
+            let totalQuantity = 0;
+
+            items.forEach(function (item) {
+
+                totalQuantity += getItemQuantity(item);
+
+            });
+
+            const badge =
+                document.getElementById("cartCountBadge");
+
+            if (badge != null) {
+
+                badge.textContent = totalQuantity;
+
+                badge.classList.toggle(
+                    "d-none",
+                    totalQuantity === 0
+                );
+
+            }
+
+        }
+
+
+        // ==========================================
+        // 4. DISPLAY ERROR MESSAGE
+        // ==========================================
+
+        function showCartError(message) {
+
+            const errorBox =
+                document.getElementById("cartActionError");
+
+            const errorText =
+                document.getElementById("cartActionErrorText");
+
+            if (errorBox != null && errorText != null) {
+
+                errorText.textContent = message;
+
+                errorBox.classList.remove("d-none");
+
+            }
+
+        }
+
+
+        function clearCartError() {
+
+            const errorBox =
+                document.getElementById("cartActionError");
+
+            if (errorBox != null) {
+
+                errorBox.classList.add("d-none");
+
+                const errorText =
+                    document.getElementById("cartActionErrorText");
+
+                if (errorText != null) {
+                    errorText.textContent = "";
+                }
+
+            }
+
+        }
+
+
+        // ==========================================
+        // 5. READ MVC JSON RESPONSE
+        // ==========================================
+
+        async function readApiResponse(response) {
+
+            let data;
+
+            try {
+
+                data = await response.json();
+
+            }
+            catch (error) {
+
+                throw new Error(
+                    "Unable to read the server response. HTTP " +
+                    response.status
+                );
+
+            }
+
+            if (!response.ok || data.success !== true) {
+
+                throw new Error(
+                    data.message || "Unable to update your cart."
+                );
+
+            }
+
+            return data;
+
+        }
+
+
+        // ==========================================
+        // 6. DISABLE BUTTONS DURING REQUEST
+        // ==========================================
+
+        function setControlBusy(control, isBusy) {
+
+            const buttons =
+                control.querySelectorAll("button");
+
+            buttons.forEach(function (button) {
+
+                button.disabled = isBusy;
+
+            });
+
+        }
+
+
+        // ==========================================
+        // 7. RENDER QUANTITY CONTROLS
+        // ==========================================
+
+        function renderQuantityControls(control, quantity) {
+
+            control.replaceChildren();
+
+            const container =
+                document.createElement("div");
+
+            container.className =
+                "quantity-control d-flex align-items-center gap-3";
+
+            const decreaseButton =
+                document.createElement("button");
+
+            decreaseButton.type = "button";
+
+            decreaseButton.className =
+                "btn btn-outline-secondary quantity-decrease";
+
+            decreaseButton.setAttribute(
+                "aria-label",
+                "Decrease quantity"
+            );
+
+            decreaseButton.textContent = "−";
+
+
+            const quantityValue =
+                document.createElement("span");
+
+            quantityValue.className = "quantity-value";
+
+            quantityValue.textContent = quantity;
+
+
+            const increaseButton =
+                document.createElement("button");
+
+            increaseButton.type = "button";
+
+            increaseButton.className =
+                "btn btn-outline-secondary quantity-increase";
+
+            increaseButton.setAttribute(
+                "aria-label",
+                "Increase quantity"
+            );
+
+            increaseButton.textContent = "+";
+
+
+            if (quantity >= 99) {
+
+                increaseButton.disabled = true;
+
+            }
+
+            container.appendChild(decreaseButton);
+
+            container.appendChild(quantityValue);
+
+            container.appendChild(increaseButton);
+
+            control.appendChild(container);
+
+        }
+
+
+        // ==========================================
+        // 8. RENDER ADD TO CART BUTTON
+        // ==========================================
+
+        function renderAddButton(control) {
+
+            control.replaceChildren();
+
+            const button =
+                document.createElement("button");
+
+            button.type = "button";
+
+            button.className =
+                "btn add-cart-button w-100 fw-semibold";
+
+            button.textContent = "Add to Cart";
+
+            control.appendChild(button);
+
+        }
+
+
+        // ==========================================
+        // 9. ADD ITEM TO CART
+        // ==========================================
+
+        document.addEventListener("click", async function (event) {
+
+            const addButton =
+                event.target.closest(".add-cart-button");
+
+            if (addButton == null) {
+                return;
+            }
+
+            const control =
+                addButton.closest(".cart-control");
+
+            if (control == null) {
+                return;
+            }
+
+            clearCartError();
+
+            setControlBusy(control, true);
+
+            try {
+
+                const formData = createCartFormData(
+                    control.dataset.itemId,
+                    1
+                );
+
+                const response = await fetch(
+                    control.dataset.addUrl,
+                    {
+                        method: "POST",
+                        body: formData,
+                        headers: {
+                            "X-Requested-With": "XMLHttpRequest"
+                        }
+                    }
+                );
+
+                const data = await readApiResponse(response);
+
+                const cartItems = getCartItems(data.cart);
+
+                const itemId = Number(control.dataset.itemId);
+
+                const cartItem = cartItems.find(function (item) {
+
+                    return getItemId(item) === itemId;
+
+                });
+
+                if (cartItem == null) {
+
+                    throw new Error(
+                        "Added item was not found in the cart response."
+                    );
+
+                }
+
+                renderQuantityControls(
+                    control,
+                    getItemQuantity(cartItem)
+                );
+
+                updateCartBadge(data.cart);
+
+            }
+            catch (error) {
+
+                showCartError(error.message);
+
+                setControlBusy(control, false);
+
+                console.error("Add to cart failed:", error);
+
+            }
+
+        });
+
+
+        // ==========================================
+        // 10. INCREASE AND DECREASE QUANTITY
+        // ==========================================
+
+        document.addEventListener("click", async function (event) {
+
+            const button = event.target.closest(
+                ".quantity-increase, .quantity-decrease"
+            );
+
+            if (button == null) {
+                return;
+            }
+
+            const control =
+                button.closest(".cart-control");
+
+            if (control == null) {
+                return;
+            }
+
+            const quantityElement =
+                control.querySelector(".quantity-value");
+
+            const currentQuantity =
+                Number(quantityElement.textContent);
+
+            let newQuantity = currentQuantity;
+
+            if (button.classList.contains("quantity-increase")) {
+
+                newQuantity++;
+
+            }
+            else {
+
+                newQuantity--;
+
+            }
+
+            if (newQuantity < 0 || newQuantity > 99) {
+                return;
+            }
+
+            clearCartError();
+
+            setControlBusy(control, true);
+
+            try {
+
+                const formData = createCartFormData(
+                    control.dataset.itemId,
+                    newQuantity
+                );
+
+                const response = await fetch(
+                    control.dataset.updateUrl,
+                    {
+                        method: "POST",
+                        body: formData,
+                        headers: {
+                            "X-Requested-With": "XMLHttpRequest"
+                        }
+                    }
+                );
+
+                const data = await readApiResponse(response);
+
+                const cartItems = getCartItems(data.cart);
+
+                const itemId = Number(control.dataset.itemId);
+
+                const cartItem = cartItems.find(function (item) {
+
+                    return getItemId(item) === itemId;
+
+                });
+
+                // Restore Add to Cart when item is removed
+                if (cartItem == null) {
+
+                    renderAddButton(control);
+
+                }
+                else {
+
+                    renderQuantityControls(
+                        control,
+                        getItemQuantity(cartItem)
+                    );
+
+                }
+
+                updateCartBadge(data.cart);
+
+            }
+            catch (error) {
+
+                showCartError(error.message);
+
+                setControlBusy(control, false);
+
+                console.error("Cart quantity update failed:", error);
+
+            }
+
+        });
+
+
+        // ==========================================
+        // 11. FOOD SEARCH
+        // ==========================================
+
+        const searchInput =
+            document.getElementById("foodSearch");
+
+        const categoryButtons =
+            document.querySelectorAll(".category-filter");
+
+        const foodCards =
+            document.querySelectorAll(".food-menu-item");
+
+        const noFoodResults =
+            document.getElementById("noFoodResults");
+
+        let selectedCategory = "all";
+
+
+        function filterFoodItems() {
+
+            if (searchInput == null) {
+                return;
+            }
+
+            const searchText =
+                searchInput.value.trim().toLowerCase();
+
+            let visibleCount = 0;
+
+            foodCards.forEach(function (card) {
+
+                const cardCategory =
+                    card.dataset.categoryId;
+
+                const matchesCategory =
+                    selectedCategory === "all" ||
+                    cardCategory === selectedCategory;
+
+                const matchesSearch =
+                    card.textContent.toLowerCase().includes(searchText);
+
+                if (matchesCategory && matchesSearch) {
+
+                    card.classList.remove("d-none");
+
+                    visibleCount++;
+
+                }
+                else {
+
+                    card.classList.add("d-none");
+
+                }
+
+            });
+
+            if (noFoodResults != null) {
+
+                noFoodResults.classList.toggle(
+                    "d-none",
+                    visibleCount > 0
+                );
+
+            }
+
+        }
+
+
+        if (searchInput != null) {
+
+            searchInput.addEventListener(
+                "input",
+                filterFoodItems
+            );
+
+        }
+
+
+        // ==========================================
+        // 12. CATEGORY FILTERS
+        // ==========================================
+
+        categoryButtons.forEach(function (button) {
+
+            button.addEventListener("click", function () {
+
+                selectedCategory =
+                    this.dataset.categoryId;
+
+                categoryButtons.forEach(function (categoryButton) {
+
+                    categoryButton.classList.remove("btn-warning");
+
+                    categoryButton.classList.add(
+                        "btn-outline-secondary"
+                    );
+
+                });
+
+                this.classList.remove("btn-outline-secondary");
+
+                this.classList.add("btn-warning");
+
+                filterFoodItems();
+
+            });
+
+        });
+
+    </script>
+
+}

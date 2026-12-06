@@ -141,6 +141,239 @@ namespace FoodDelivery.MVC.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AddItem(int itemId, int quantity = 1)
+        {
+            // 1. Validate item and quantity
+            if (itemId <= 0 || quantity <= 0 || quantity > 99)
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    message = "Invalid food item or quantity."
+                });
+            }
+
+            // 2. Get customer's Cart ID
+            string cartId = GetOrCreateCartId();
+
+            // 3. Prepare request
+            AddCartItemRequestDto request =
+                new AddCartItemRequestDto();
+
+            request.CartId = cartId;
+            request.ItemId = itemId;
+            request.Quantity = quantity;
+
+            try
+            {
+                // 4. Create API client
+                HttpClient client =
+                    _httpClientFactory.CreateClient("FoodDeliveryAPI");
+
+                // 5. Send request to API
+                HttpResponseMessage response =
+                    await client.PostAsJsonAsync("api/cart/items", request);
+
+                // 6. Handle API errors
+                if (!response.IsSuccessStatusCode)
+                {
+                    string errorResponse =
+                        await response.Content.ReadAsStringAsync();
+
+                    _logger.LogWarning(
+                        "Add to cart failed. Status: {StatusCode}, Response: {Response}",
+                        response.StatusCode,
+                        errorResponse);
+
+                    return StatusCode((int)response.StatusCode, new
+                    {
+                        success = false,
+                        message = "Unable to add item to cart."
+                    });
+                }
+
+                // 7. Read updated cart
+                CartResponseDto? cartResponse =
+                    await response.Content.ReadFromJsonAsync<CartResponseDto>();
+
+                if (cartResponse == null)
+                {
+                    return StatusCode(502, new
+                    {
+                        success = false,
+                        message = "Unable to read cart response."
+                    });
+                }
+
+                // 8. Calculate total quantity
+                int totalQuantity = 0;
+
+                foreach (var item in cartResponse.Items)
+                {
+                    totalQuantity += item.Quantity;
+                }
+
+                // 9. Return JSON response
+                return Ok(new
+                {
+                    success = true,
+                    count = totalQuantity,
+                    cart = cartResponse
+                });
+            }
+            catch (HttpRequestException exception)
+            {
+                _logger.LogError(
+                    exception,
+                    "Error while adding food item to cart.");
+
+                return StatusCode(503, new
+                {
+                    success = false,
+                    message = "Unable to connect to Food Delivery API."
+                });
+            }
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateItem(int itemId, int quantity)
+        {
+            // 1. Validate request
+            if (itemId <= 0 || quantity < 0 || quantity > 99)
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    message = "Invalid item or quantity."
+                });
+            }
+
+            // 2. Get customer's Cart ID
+            string cartId = GetOrCreateCartId();
+
+            try
+            {
+                // 3. Create API client
+                HttpClient client =
+                    _httpClientFactory.CreateClient("FoodDeliveryAPI");
+
+                HttpResponseMessage response;
+
+                if (quantity == 0)
+                {
+                    // 4. Remove item when quantity reaches zero
+                    response = await client.DeleteAsync(
+                        $"api/cart/{cartId}/items/{itemId}");
+                }
+                else
+                {
+                    // 5. Prepare update request
+                    UpdateCartItemRequestDto request =
+                        new UpdateCartItemRequestDto();
+
+                    request.CartId = cartId;
+                    request.ItemId = itemId;
+                    request.Quantity = quantity;
+
+                    // 6. Update item quantity
+                    response = await client.PutAsJsonAsync(
+                        "api/cart/items", request);
+                }
+
+                // 7. Handle API errors
+                if (!response.IsSuccessStatusCode)
+                {
+                    string errorResponse =
+                        await response.Content.ReadAsStringAsync();
+
+                    _logger.LogWarning(
+                        "Cart update failed. Status: {StatusCode}, Response: {Response}",
+                        response.StatusCode,
+                        errorResponse);
+
+                    return StatusCode((int)response.StatusCode, new
+                    {
+                        success = false,
+                        message = "Unable to update your cart."
+                    });
+                }
+
+                // 8. Read updated cart
+                CartResponseDto? cartResponse =
+                    await response.Content.ReadFromJsonAsync<CartResponseDto>();
+
+                return Ok(new
+                {
+                    success = true,
+                    cart = cartResponse
+                });
+            }
+            catch (HttpRequestException exception)
+            {
+                _logger.LogError(
+                    exception,
+                    "Unable to update cart item.");
+
+                return StatusCode(503, new
+                {
+                    success = false,
+                    message = "Unable to connect to the Food Delivery API."
+                });
+            }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetCartCount()
+        {
+            // 1. Get the customer's Cart ID
+            string cartId = GetOrCreateCartId();
+
+            try
+            {
+                // 2. Create API client
+                HttpClient client =
+                    _httpClientFactory.CreateClient("FoodDeliveryAPI");
+
+                // 3. Request cart count
+                HttpResponseMessage response =
+                    await client.GetAsync($"api/cart/{cartId}/count");
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    return StatusCode(503, new { count = 0 });
+                }
+
+                // 4. Read API response
+                string jsonResponse =
+                    await response.Content.ReadAsStringAsync();
+
+                using JsonDocument document =
+                    JsonDocument.Parse(jsonResponse);
+
+                int count = document.RootElement
+                    .GetProperty("count")
+                    .GetInt32();
+
+                // 5. Return count to browser
+                return Ok(new { count = count });
+            }
+            catch (HttpRequestException exception)
+            {
+                _logger.LogError(exception, "Unable to retrieve cart count.");
+
+                return StatusCode(503, new { count = 0 });
+            }
+            catch (JsonException exception)
+            {
+                _logger.LogError(exception, "Unable to read cart count.");
+
+                return StatusCode(500, new { count = 0 });
+            }
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> CreatePaymentOrder()
         {
             // 1. Get the customer's cart ID

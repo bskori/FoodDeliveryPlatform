@@ -1,213 +1,819 @@
-﻿@model CheckoutResponseDto
+﻿
+@model CheckoutResponseDto
 
 @{
     ViewData["Title"] = "Checkout";
 }
 
-<div class="container mt-5">
+<style>
+    /* ==========================================
+       CHECKOUT PAGE
+    ========================================== */
 
-    <h2 class="mb-4">Checkout</h2>
+    .checkout-page {
+        padding-top: 45px;
+        padding-bottom: 50px;
+    }
 
-    <div class="card shadow-sm">
+    .checkout-header {
+        margin-bottom: 30px;
+    }
 
-        <div class="card-body">
+    .checkout-title {
+        color: #29231f;
+        font-weight: 750;
+        font-size: 30px;
+    }
 
-            <h4 class="mb-3">Order Summary</h4>
+    .checkout-subtitle {
+        color: #777;
+    }
 
-            <hr />
+    /* ==========================================
+       CHECKOUT CARDS
+    ========================================== */
 
-            <div class="d-flex justify-content-between mb-3">
-                <span>Total Items</span>
-                <strong>@Model.TotalItems</strong>
-            </div>
+    .checkout-card {
+        border: none;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+        overflow: hidden;
+    }
 
-            <div class="d-flex justify-content-between mb-3">
-                <span>Total Amount</span>
-                <strong class="text-success">
-                    ₹@Model.TotalAmount.ToString("N2")
-                </strong>
-            </div>
+    .checkout-card .card-body {
+        padding: 30px;
+    }
 
-            <hr />
+    .checkout-icon {
+        width: 48px;
+        height: 48px;
+        min-width: 48px;
+        border-radius: 12px;
+        background: #fff0e6;
+        color: #e65c1e;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 23px;
+    }
 
-            <p class="text-muted">
-                Your checkout details have been verified.
+    /* ==========================================
+       TEXT AND AMOUNTS
+    ========================================== */
+
+    .checkout-label {
+        color: #777;
+        font-size: 14px;
+    }
+
+    .checkout-value {
+        color: #29231f;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+    }
+
+    .checkout-total {
+        color: #198754;
+        font-size: 28px;
+        font-weight: 800;
+        overflow-wrap: anywhere;
+    }
+
+    /* ==========================================
+       PAYMENT BUTTON
+    ========================================== */
+
+    .pay-button {
+        background: #e65c1e;
+        border: 1px solid #e65c1e;
+        color: white;
+        font-weight: 700;
+        padding: 12px 20px;
+        border-radius: 9px;
+        transition: background 0.2s ease;
+    }
+
+    .pay-button:hover {
+        background: #c94a13;
+        border-color: #c94a13;
+        color: white;
+    }
+
+    .pay-button:disabled {
+        background: #b7b7b7;
+        border-color: #b7b7b7;
+        cursor: not-allowed;
+        opacity: 1;
+    }
+
+    /* ==========================================
+       PAYMENT SECURITY
+    ========================================== */
+
+    .payment-security {
+        background: #f7f9f7;
+        border-radius: 10px;
+        padding: 15px;
+    }
+
+    .payment-security i {
+        color: #198754;
+        flex-shrink: 0;
+    }
+
+    /* ==========================================
+       PAYMENT METHOD
+    ========================================== */
+
+    .payment-method {
+        border: 1px solid #e8e8e8;
+        border-radius: 12px;
+        padding: 16px;
+    }
+
+    .back-cart-button {
+        border-radius: 9px;
+        font-weight: 600;
+    }
+
+    /* ==========================================
+       ORDER SUMMARY
+    ========================================== */
+
+    .checkout-summary {
+        position: sticky;
+        top: 100px;
+    }
+
+    /* ==========================================
+       TABLET
+    ========================================== */
+
+    @@media (max-width: 991.98px) {
+
+        .checkout-page {
+            padding-top: 30px;
+            padding-bottom: 35px;
+        }
+
+        .checkout-summary {
+            position: static;
+        }
+
+    }
+
+    /* ==========================================
+       MOBILE
+    ========================================== */
+
+    @@media (max-width: 767.98px) {
+
+        .checkout-header {
+            margin-bottom: 22px;
+        }
+
+        .checkout-title {
+            font-size: 26px;
+        }
+
+        .checkout-card .card-body {
+            padding: 22px;
+        }
+
+        .checkout-total {
+            font-size: 24px;
+        }
+
+        .checkout-icon {
+            width: 43px;
+            height: 43px;
+            min-width: 43px;
+            font-size: 20px;
+        }
+
+    }
+
+    /* ==========================================
+       SMALL MOBILE
+    ========================================== */
+
+    @@media (max-width: 400px) {
+
+        .checkout-page {
+            padding-left: 10px;
+            padding-right: 10px;
+        }
+
+        .checkout-card .card-body {
+            padding: 17px;
+        }
+
+        .checkout-title {
+            font-size: 24px;
+        }
+
+        .checkout-total {
+            font-size: 21px;
+        }
+
+        .payment-method {
+            padding: 12px;
+        }
+
+    }
+
+</style>
+
+
+<div class="container checkout-page">
+
+    @if (Model == null)
+    {
+        <div class="alert alert-danger">
+            Checkout details could not be loaded. Please return to your cart.
+        </div>
+
+        <a asp-controller="Cart"
+           asp-action="Index"
+           class="btn btn-outline-secondary">
+            Back to Cart
+        </a>
+    }
+    else
+    {
+        <!-- ==================================
+             CHECKOUT HEADER
+        =================================== -->
+
+        <div class="checkout-header">
+
+            <h2 class="checkout-title">
+                Checkout
+            </h2>
+
+            <p class="checkout-subtitle mb-0">
+                Review your order and complete your payment.
             </p>
 
-            @Html.AntiForgeryToken()
+        </div>
 
-            <button type="button"
-                    id="payNowButton"
-                    class="btn btn-success">
-                Pay Now ₹@Model.TotalAmount.ToString("N2")
-            </button>
 
-            <a asp-controller="Cart"
-               asp-action="Index"
-               class="btn btn-outline-primary">
-                Back to Cart
-            </a>
+        <div class="row g-4">
 
-            <div id="paymentMessage" class="mt-3"></div>
+            <!-- ==================================
+                 PAYMENT SECTION
+            =================================== -->
+
+            <div class="col-lg-7">
+
+                <div class="card checkout-card">
+
+                    <div class="card-body">
+
+                        <!-- Payment Heading -->
+
+                        <div class="d-flex align-items-center gap-3 mb-4">
+
+                            <div class="checkout-icon">
+                                <i class="bi bi-credit-card"></i>
+                            </div>
+
+                            <div>
+
+                                <h4 class="fw-bold mb-1">
+                                    Payment Method
+                                </h4>
+
+                                <p class="text-muted mb-0 small">
+                                    Pay securely using Razorpay.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Payment Method -->
+
+                        <div class="payment-method mb-4">
+
+                            <div class="d-flex justify-content-between align-items-center gap-2">
+
+                                <div>
+
+                                    <strong>Razorpay</strong>
+
+                                    <p class="text-muted small mb-0">
+                                        Online payment
+                                    </p>
+
+                                </div>
+
+                                <span class="badge bg-success">
+                                    Available
+                                </span>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Security Information -->
+
+                        <div class="payment-security mb-4">
+
+                            <div class="d-flex gap-3 align-items-center">
+
+                                <i class="bi bi-shield-check fs-3"></i>
+
+                                <div>
+
+                                    <strong>Secure Payment</strong>
+
+                                    <p class="text-muted small mb-0">
+                                        Complete your payment through the Razorpay checkout window.
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Anti-Forgery Token -->
+
+                        @Html.AntiForgeryToken()
+
+
+                        <!-- Pay Now Button -->
+
+                        <button type="button"
+                                id="payNowButton"
+                                class="btn pay-button w-100">
+
+                            Pay Now ₹@Model.TotalAmount.ToString("N2")
+
+                        </button>
+
+
+                        <!-- Back To Cart -->
+
+                        <a asp-controller="Cart"
+                           asp-action="Index"
+                           class="btn btn-outline-secondary back-cart-button w-100 mt-3">
+
+                            <i class="bi bi-arrow-left me-1"></i>
+                            Back to Cart
+
+                        </a>
+
+
+                        <!-- Payment Status -->
+
+                        <div id="paymentMessage"
+                             class="mt-3"
+                             role="status"
+                             aria-live="polite">
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ==================================
+                 ORDER SUMMARY
+            =================================== -->
+
+            <div class="col-lg-5">
+
+                <div class="card checkout-card checkout-summary">
+
+                    <div class="card-body">
+
+                        <h5 class="fw-bold mb-4">
+                            Order Summary
+                        </h5>
+
+
+                        <!-- Total Items -->
+
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+
+                            <span class="checkout-label">
+                                Total Items
+                            </span>
+
+                            <strong class="checkout-value">
+                                @Model.TotalItems
+                            </strong>
+
+                        </div>
+
+
+                        <!-- Subtotal -->
+
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+
+                            <span class="checkout-label">
+                                Subtotal
+                            </span>
+
+                            <strong class="checkout-value">
+                                ₹@Model.TotalAmount.ToString("N2")
+                            </strong>
+
+                        </div>
+
+
+                        <hr />
+
+
+                        <!-- Grand Total -->
+
+                        <div class="d-flex justify-content-between align-items-center gap-2">
+
+                            <h5 class="fw-bold mb-0">
+                                Total Amount
+                            </h5>
+
+                            <span class="checkout-total">
+                                ₹@Model.TotalAmount.ToString("N2")
+                            </span>
+
+                        </div>
+
+
+                        <hr />
+
+
+                        <div class="text-muted small">
+
+                            <i class="bi bi-info-circle me-1"></i>
+
+                            Please verify your order amount before proceeding with payment.
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
 
         </div>
-    </div>
+    }
+
 </div>
 
-<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 
-<script>
+@section Scripts {
 
-    const payNowButton = document.getElementById("payNowButton");
+    <!-- Razorpay Checkout Library -->
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 
-    const paymentMessage = document.getElementById("paymentMessage");
+    <script>
 
-    const createOrderUrl = '@Url.Action("CreatePaymentOrder", "Cart")';
+        // ==========================================
+        // 1. GET PAGE ELEMENTS
+        // ==========================================
 
-    const capturePaymentUrl = '@Url.Action("CapturePayment", "Cart")';
+        const payNowButton =
+            document.getElementById("payNowButton");
 
-    const antiForgeryToken =
-        document.querySelector('input[name="__RequestVerificationToken"]').value;
+        const paymentMessage =
+            document.getElementById("paymentMessage");
+
+        const createOrderUrl =
+            '@Url.Action("CreatePaymentOrder", "Cart")';
+
+        const capturePaymentUrl =
+            '@Url.Action("CapturePayment", "Cart")';
+
+        const antiForgeryToken =
+            document.querySelector(
+                'input[name="__RequestVerificationToken"]'
+            )?.value;
 
 
-    payNowButton.addEventListener("click", async function () {
+        // ==========================================
+        // 2. PAYMENT STATUS MESSAGE
+        // ==========================================
 
-        payNowButton.disabled = true;
+        function showPaymentMessage(type, message) {
 
-        paymentMessage.innerHTML = "";
+            paymentMessage.className = "alert alert-" + type + " mt-3";
 
-        try {
+            paymentMessage.textContent = message;
 
-            // 1. Request a Razorpay order from MVC
+        }
 
-            const formData = new FormData();
 
-            formData.append("__RequestVerificationToken", antiForgeryToken);
+        // ==========================================
+        // 3. RESTORE PAYMENT BUTTON
+        // ==========================================
 
-            const orderResponse = await fetch(createOrderUrl, {
-                method: "POST",
-                body: formData
-            });
+        let paymentCompleted = false;
 
-            const orderData = await orderResponse.json();
+        function restorePaymentButton() {
 
-            if (!orderResponse.ok) {
-
-                throw new Error(orderData.message || "Unable to create payment order.");
+            if (paymentCompleted) {
+                return;
             }
-
-
-            // 2. Configure Razorpay Checkout
-
-            const options = {
-
-                key: orderData.razorpayKeyId,
-
-                amount: orderData.amount,
-
-                currency: orderData.currency,
-
-                name: "Food Delivery",
-
-                description: "Food Order Payment",
-
-                order_id: orderData.razorpayOrderId,
-
-
-                // 3. This function runs after successful checkout
-
-                handler: async function (razorpayResponse) {
-
-                    try {
-
-                        const captureFormData = new FormData();
-
-                        captureFormData.append("__RequestVerificationToken", antiForgeryToken);
-
-                        captureFormData.append(
-                            "PaymentId",
-                            razorpayResponse.razorpay_payment_id
-                        );
-
-                        captureFormData.append(
-                            "RazorpayOrderId",
-                            razorpayResponse.razorpay_order_id
-                        );
-
-
-                        // 4. Send payment details to MVC CapturePayment action
-
-                        const captureResponse = await fetch(capturePaymentUrl, {
-                            method: "POST",
-                            body: captureFormData
-                        });
-
-                        const captureData = await captureResponse.json();
-
-                        if (!captureResponse.ok) {
-
-                            throw new Error(
-                                captureData.message || "Payment capture failed."
-                            );
-                        }
-
-
-                        // 5. Display payment result
-
-                        paymentMessage.innerHTML =
-                            '<div class="alert alert-success">' +
-                            'Payment successful! Payment ID: ' +
-                            captureData.paymentId +
-                            '</div>';
-
-                    }
-                    catch (error) {
-
-                        paymentMessage.innerHTML =
-                            '<div class="alert alert-danger">' +
-                            error.message +
-                            '</div>';
-
-                    }
-
-                }
-
-            };
-
-
-            // 6. Open Razorpay Checkout popup
-
-            const razorpay = new Razorpay(options);
-
-
-            // Handle payment failure
-
-            razorpay.on("payment.failed", function (response) {
-
-                paymentMessage.innerHTML =
-                    '<div class="alert alert-danger">' +
-                    response.error.description +
-                    '</div>';
-
-            });
-
-            razorpay.open();
-
-        }
-        catch (error) {
-
-            paymentMessage.innerHTML =
-                '<div class="alert alert-danger">' +
-                error.message +
-                '</div>';
-
-        }
-        finally {
 
             payNowButton.disabled = false;
 
+            payNowButton.textContent =
+                "Pay Now ₹@Model?.TotalAmount.ToString("N2")";
+
         }
 
-    });
 
-</script>
+        // ==========================================
+        // 4. READ SERVER RESPONSE
+        // ==========================================
+
+        async function readJsonResponse(response, defaultMessage) {
+
+            const responseText =
+                await response.text();
+
+            let data;
+
+            try {
+
+                data = JSON.parse(responseText);
+
+            }
+            catch (error) {
+
+                throw new Error(defaultMessage);
+
+            }
+
+            if (!response.ok) {
+
+                throw new Error(
+                    data.message ||
+                    data.Message ||
+                    defaultMessage
+                );
+
+            }
+
+            return data;
+
+        }
+
+
+        // ==========================================
+        // 5. PAY NOW BUTTON
+        // ==========================================
+
+        if (payNowButton != null) {
+
+            payNowButton.addEventListener("click", async function () {
+
+                payNowButton.disabled = true;
+
+                payNowButton.textContent =
+                    "Creating Payment...";
+
+                paymentMessage.textContent = "";
+
+                paymentMessage.className = "mt-3";
+
+
+                try {
+
+                    if (!antiForgeryToken) {
+
+                        throw new Error(
+                            "Security token missing. Please refresh the page."
+                        );
+
+                    }
+
+                    if (typeof Razorpay === "undefined") {
+
+                        throw new Error(
+                            "Razorpay payment service could not be loaded."
+                        );
+
+                    }
+
+
+                    // ==================================
+                    // 6. CREATE RAZORPAY ORDER
+                    // ==================================
+
+                    const formData = new FormData();
+
+                    formData.append(
+                        "__RequestVerificationToken",
+                        antiForgeryToken
+                    );
+
+                    const orderResponse = await fetch(
+                        createOrderUrl,
+                        {
+                            method: "POST",
+                            body: formData
+                        }
+                    );
+
+                    const orderData = await readJsonResponse(
+                        orderResponse,
+                        "Unable to create payment order."
+                    );
+
+
+                    // Validate payment details
+                    if (
+                        !orderData.razorpayKeyId ||
+                        !orderData.razorpayOrderId ||
+                        !orderData.amount ||
+                        !orderData.currency
+                    ) {
+
+                        throw new Error(
+                            "Invalid payment order details received."
+                        );
+
+                    }
+
+
+                    // ==================================
+                    // 7. CONFIGURE RAZORPAY
+                    // ==================================
+
+                    const options = {
+
+                        key: orderData.razorpayKeyId,
+
+                        amount: orderData.amount,
+
+                        currency: orderData.currency,
+
+                        name: "Food Delivery",
+
+                        description: "Food Order Payment",
+
+                        order_id: orderData.razorpayOrderId,
+
+
+                        // ==================================
+                        // 8. PAYMENT SUCCESS HANDLER
+                        // ==================================
+
+                        handler: async function (razorpayResponse) {
+
+                            payNowButton.disabled = true;
+
+                            payNowButton.textContent =
+                                "Verifying Payment...";
+
+                            try {
+
+                                const captureFormData =
+                                    new FormData();
+
+                                captureFormData.append(
+                                    "__RequestVerificationToken",
+                                    antiForgeryToken
+                                );
+
+                                captureFormData.append(
+                                    "PaymentId",
+                                    razorpayResponse.razorpay_payment_id
+                                );
+
+                                captureFormData.append(
+                                    "RazorpayOrderId",
+                                    razorpayResponse.razorpay_order_id
+                                );
+
+
+                                // Send payment details to MVC
+                                const captureResponse =
+                                    await fetch(capturePaymentUrl, {
+
+                                        method: "POST",
+
+                                        body: captureFormData
+
+                                    });
+
+
+                                const captureData =
+                                    await readJsonResponse(
+                                        captureResponse,
+                                        "Payment capture failed."
+                                    );
+
+
+                                // Display payment success
+                                paymentCompleted = true;
+
+                                payNowButton.textContent =
+                                    "Payment Completed";
+
+                                showPaymentMessage(
+                                    "success",
+                                    "Payment successful! Payment ID: " +
+                                    (
+                                        captureData.paymentId ||
+                                        captureData.PaymentId ||
+                                        razorpayResponse.razorpay_payment_id
+                                    )
+                                );
+
+                            }
+                            catch (error) {
+
+                                showPaymentMessage(
+                                    "danger",
+                                    error.message
+                                );
+
+                                restorePaymentButton();
+
+                            }
+
+                        },
+
+
+                        // ==================================
+                        // 9. HANDLE PAYMENT POPUP DISMISSAL
+                        // ==================================
+
+                        modal: {
+
+                            ondismiss: function () {
+
+                                restorePaymentButton();
+
+                            }
+
+                        }
+
+                    };
+
+
+                    // ==================================
+                    // 10. OPEN RAZORPAY CHECKOUT
+                    // ==================================
+
+                    const razorpay =
+                        new Razorpay(options);
+
+
+                    // ==================================
+                    // 11. PAYMENT FAILURE
+                    // ==================================
+
+                    razorpay.on(
+                        "payment.failed",
+                        function (response) {
+
+                            const errorMessage =
+                                response.error?.description ||
+                                "Payment could not be completed.";
+
+                            showPaymentMessage(
+                                "danger",
+                                errorMessage
+                            );
+
+                            restorePaymentButton();
+
+                        }
+                    );
+
+
+                    razorpay.open();
+
+                    payNowButton.textContent =
+                        "Payment Window Opened";
+
+                }
+                catch (error) {
+
+                    showPaymentMessage(
+                        "danger",
+                        error.message
+                    );
+
+                    restorePaymentButton();
+
+                }
+
+            });
+
+        }
+
+    </script>
+}

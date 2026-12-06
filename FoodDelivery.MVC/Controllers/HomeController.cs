@@ -20,6 +20,8 @@ namespace FoodDelivery.MVC.Controllers
         {
             List<ItemDto> items = new List<ItemDto>();
 
+            List<CategoryDto> categories = new List<CategoryDto>();
+
             try
             {
                 HttpClient client = _httpClientFactory.CreateClient("FoodDeliveryAPI");
@@ -64,6 +66,36 @@ namespace FoodDelivery.MVC.Controllers
 
                 ViewBag.ErrorMessage = "Unable to read the food items.";
             }
+
+            // Retrieve food categories
+            try
+            {
+                HttpClient client = _httpClientFactory.CreateClient("FoodDeliveryAPI");
+
+                HttpResponseMessage categoryResponse = await client.GetAsync("api/categories");
+
+                if (categoryResponse.IsSuccessStatusCode)
+                {
+                    string categoryJson = await categoryResponse.Content.ReadAsStringAsync();
+
+                    JsonSerializerOptions jsonOptions = new JsonSerializerOptions();
+
+                    jsonOptions.PropertyNameCaseInsensitive = true;
+
+                    categories = JsonSerializer.Deserialize<List<CategoryDto>>(categoryJson, jsonOptions) ?? new List<CategoryDto>();
+
+                }
+            }
+            catch (HttpRequestException exception)
+            {
+                _logger.LogError(exception, "Error while requesting food categories.");
+            }
+            catch(JsonException exception)
+            {
+                _logger.LogError(exception, "Error while reading food categories");
+            }
+
+            ViewBag.Categories = categories;
 
             return View(items);
         }
